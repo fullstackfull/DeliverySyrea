@@ -38,7 +38,7 @@ class DeliveryManController extends Controller
     {
 
         $deliveryman_count = DeliveryMan::companywise()->count();
-
+//////////////////////////////////////////////
         if(!settings()->subscription):
             Toastr::error('Something went wrong!', 'Error');
             return redirect()->back()->withInput($request->all());
@@ -46,7 +46,7 @@ class DeliveryManController extends Controller
             Toastr::error('You have limited deliveryman manage. Please upgrade your package.', 'Error');
             return redirect()->back()->withInput($request->all());
         endif;
-
+/////////////////////////////////////////////
         if($this->repo->store($request)){
             Toastr::success(__('deliveryman.added_msg'),__('message.success'));
             return redirect()->route('deliveryman.index');

@@ -125,7 +125,9 @@ class AuthController extends Controller
             return $this->responseWithError(__('auth.credentials_msg'), [], 401);
         endif;
 
-        return $this->responseWithSuccess(__('auth.signin_msg'), ['token' => auth()->user()->createToken($request->driver_id)->plainTextToken,'user'=>new  DeliverymanUserResource(auth()->user())], 200);
+        return $this->responseWithSuccess(__('auth.signin_msg'), 
+        ['token' => auth()->user()->createToken($request->driver_id)->plainTextToken,
+        'user'=>new  DeliverymanUserResource(auth()->user())], 200);
 
     }
 

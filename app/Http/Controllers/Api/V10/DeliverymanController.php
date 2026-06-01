@@ -122,7 +122,7 @@ class DeliverymanController extends Controller
             //return to qourier
             case ParcelStatus::RETURN_TO_COURIER:
                 if($this->parcel->returntoQourier($request->parcel_id, $request)):
-                    return $this->responseWithSuccess(__('parcel.return_to_qourier_success'),[],200);
+                    return $this->responseWithSuccess(__('parcel.return_to_qourier_success'),['test'],200);
                 else:
                     return $this->responseWithError(__('parcel.error_msg'), [],500);
                 endif;
@@ -131,7 +131,7 @@ class DeliverymanController extends Controller
             //partial delivered
             case ParcelStatus::PARTIAL_DELIVERED:
                 if($this->parcel->parcelPartialDelivered($request->parcel_id, $request)):
-                    return $this->responseWithSuccess(__('parcel.partial_delivered_success'),[],200);
+                    return $this->responseWithSuccess(__('parcel.partial_delivered_success'),['yy'],200);
                 else:
                     return $this->responseWithError(__('parcel.error_msg'), [],500);
                 endif;
@@ -140,7 +140,7 @@ class DeliverymanController extends Controller
             //delivered
             case ParcelStatus::DELIVERED:
                 if($this->parcel->parcelDelivered($request->parcel_id, $request)):
-                    return $this->responseWithSuccess(__('parcel.delivered_success'),[],200);
+                    return $this->responseWithSuccess(__('parcel.delivered_success'),['yyyyy'],200);
                 else:
                     return $this->responseWithError(__('parcel.error_msg'), [],500);
                 endif;

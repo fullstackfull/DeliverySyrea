@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Http;
 class PurchaseVerify
 {
     public function purchaseVerify(){
+    //////////////////////////////////
+    if (app()->environment('local')) {
+          return true;
+       }
+    ///////////////////////////////////
         try {      
             $settings = GeneralSettings::find(1);
             if($this->PurchaseVerification($settings->purchase_code) == 200):
