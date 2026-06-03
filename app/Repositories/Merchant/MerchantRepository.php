@@ -30,12 +30,25 @@ class MerchantRepository implements MerchantInterface{
         return Merchant::where('company_id',settings()->id)->orderByDesc('id')->select('id','business_name')->get();
     }
 
-    public function all_hubs()
+      public function all_hubs()
     {
+            if (auth()->check() && auth()->user()->user_type == 6) {
+        // new code
+              return Hub::where('company_id',3)->get();
+
+    }
+
         return Hub::where('company_id',settings()->id)->get();
     }
 
+
     public function get($id) {
+
+                if (auth()->check() && auth()->user()->user_type == 6) {
+        // new code
+        return Merchant::where('company_id',3)->with('user','licensefile','nidfile')->find($id);
+
+    }
         return Merchant::where('company_id',settings()->id)->with('user','licensefile','nidfile')->find($id);
     }
 
@@ -50,6 +63,10 @@ class MerchantRepository implements MerchantInterface{
         try {
 
             DB::beginTransaction();
+
+
+        $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
+
             $cod_charges = [];
             foreach($request->area as $key => $area){
                 $cod_charges[$area] = $request->charge[$area];
@@ -681,7 +698,8 @@ class MerchantRepository implements MerchantInterface{
             // Find merchant row
             $merchant = Merchant::find($id);
 
-            if($merchant->company_id == settings()->id):
+                   if($merchant->company_id == settings()->id || auth()->check() && auth()->user()->user_type == 6 && $merchant->company_id == 3):
+
 
                 // Find user row
                 $user     = User::find($merchant->user_id);

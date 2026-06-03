@@ -8,6 +8,57 @@
 
    
 
+<!-- new edit  -->
+
+
+       @if (hasPermission('role_read') == true ||
+                hasPermission('designation_read') == true ||
+                hasPermission('department_read') == true ||
+                hasPermission('user_read') == true)
+            <li class="nav-item">
+                <a class="nav-link {{ request()->is('admin/roles*', 'admin/users*', 'admin/designations*', 'admin/departments*') ? 'active' : '' }} "
+                    href="#" data-toggle="collapse" aria-expanded="false" data-target="#submenu-2"
+                    aria-controls="submenu-2"><i class="fas fa-th"></i>merchant</a>
+                <div id="submenu-2"
+                    class="{{ request()->is('admin/roles*', 'admin/users*', 'admin/designations*', 'admin/departments*') ? '' : 'collapse' }} submenu">
+                    <ul class="nav flex-column">
+
+                     <li class="nav-item ">
+            @if (hasPermission('dashboard_read') == true)
+                <a class="nav-link {{ request()->is('/merchant/index*') ? 'active' : '' }}" href="{{ url('/merchant/index') }}"
+                    aria-expanded="false" data-target="#submenu-1" aria-controls="submenu-1"><i
+                        class="fa fa-shop"></i>merchant</a>
+            @endif
+        </li>
+             
+
+
+                            <li class="nav-item ">
+            @if (hasPermission('dashboard_read') == true)
+                <a class="nav-link {{ request()->is('/hubs') ? 'active' : '' }}" href="{{ url('/hubs') }}"
+                    aria-expanded="false" data-target="#submenu-1" aria-controls="submenu-1"><i
+                        class="fa fa-shop"></i>hub</a>
+            @endif
+        </li>
+
+
+
+                    </ul>
+                </div>
+            </li>
+        @endif
+
+
+
+
+
+
+
+<!-- end new edit  -->
+
+
+
+
         <li class="nav-item ">
             @if (hasPermission('dashboard_read') == true)
                 <a class="nav-link {{ request()->is('/dashboard*') ? 'active' : '' }}" href="{{ url('/dashboard') }}"

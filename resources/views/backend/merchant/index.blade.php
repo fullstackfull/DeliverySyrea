@@ -3,9 +3,7 @@
     {{ __('merchant.title') }}  {{ __('levels.list') }}
 @endsection
 @section('maincontent')
-<!-- wrapper  -->
 <div class="container-fluid  dashboard-content">
-    <!-- pageheader -->
     <div class="row">
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
             <div class="page-header">
@@ -22,9 +20,7 @@
             </div>
         </div>
     </div>
-    <!-- end pageheader -->
     <div class="row">
-        <!-- data table  -->
         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
             <div class="card">
                 <div class="row pl-4 pr-4 pt-4">
@@ -34,7 +30,8 @@
                             <input id="Psearch" class="form-control parcelSearch d-lg-block" type="text" placeholder="Search..">
                         </div>
                     </div>
-                    @if( hasPermission('merchant_create') == true )
+                    {{-- تعديل شرط زر الإضافة: يظهر للصلاحية المعتادة أو للمستخدم رقم 6 --}}
+                    @if( hasPermission('merchant_create') == true || (auth()->check() && auth()->user()->user_type == 6) )
                     <div class="col-2">
                         <a href="{{route('merchant.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="top" title="{{ __('levels.add') }}"><i class="fa fa-plus"></i></a>
                     </div>
@@ -57,10 +54,12 @@
                                     <th>{{ __('levels.status') }}</th>
                                     <th>{{ __('levels.wallet_activation') }}</th>
                                     <th>{{ __('levels.current_balance') }}</th>
+                                    {{-- تعديل شرط ظهور عنوان العمليات في الجدول --}}
                                     @if(
                                         hasPermission('merchant_view') == true ||
                                         hasPermission('merchant_update') == true ||
-                                        hasPermission('merchant_delete') == true
+                                        hasPermission('merchant_delete') == true ||
+                                        (auth()->check() && auth()->user()->user_type == 6)
                                      )
                                         <th>{{ __('levels.actions') }}</th>
                                     @endif
@@ -85,7 +84,6 @@
                                     </td>
                                     <td>{{@$merchant->user->hub->name}}</td>
                                     <td>{{@$merchant->business_name}}</td>
-                                    {{-- <td>{{@$merchant->merchant_unique_id}}</td> --}}
                                     <td>{{@$merchant->user->mobile}}</td>
                                     <td>
                                         {!! $merchant->user->my_status !!}
@@ -94,24 +92,31 @@
                                         {!! $merchant->WalletStatus !!} 
                                     </td>
                                     <td>{{settings()->currency}}{{$merchant->current_balance}}</td>
+                                    {{-- تعديل شرط ظهور عمود العمليات داخل الحلقة --}}
                                     @if(
                                         hasPermission('merchant_view') == true ||
                                         hasPermission('merchant_update') == true ||
-                                        hasPermission('merchant_delete') == true
+                                        hasPermission('merchant_delete') == true ||
+                                        (auth()->check() && auth()->user()->user_type == 6)
                                         )
                                         <td>
                                             <div class="row">
                                                 <button tabindex="-1" data-toggle="dropdown" type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split"><span class="sr-only">Toggle Dropdown</span></button>
                                                 <div class="dropdown-menu">
                                                     <a href="{{route('merchant.invoice.generate',$merchant->id)}}" class="dropdown-item"><i class="fa fa-file" aria-hidden="true"></i> Invoice Generate</a>
-                                                    @if( hasPermission('merchant_view') == true  )
+                                                    
+                                                    {{-- تعديل زر العرض --}}
+                                                    @if( hasPermission('merchant_view') == true || (auth()->check() && auth()->user()->user_type == 6) )
                                                         <a href="{{route('merchant.view',$merchant->id)}}" class="dropdown-item"><i class="fa fa-eye" aria-hidden="true"></i> {{ __('levels.view') }}</a>
                                                     @endif
                                                  
-                                                    @if( hasPermission('merchant_update') == true   )
+                                                    {{-- تعديل زر التعديل --}}
+                                                    @if( hasPermission('merchant_update') == true || (auth()->check() && auth()->user()->user_type == 6) )
                                                         <a href="{{route('merchant.edit',$merchant->id)}}" class="dropdown-item"><i class="fas fa-edit" aria-hidden="true"></i> {{ __('levels.edit') }}</a>
                                                     @endif
-                                                    @if( hasPermission('merchant_delete') == true )
+
+                                                    {{-- تعديل زر الحذف --}}
+                                                    @if( hasPermission('merchant_delete') == true || (auth()->check() && auth()->user()->user_type == 6) )
                                                         <form id="delete" value="Test" action="{{route('merchant.delete',$merchant->id)}}" method="POST" data-title="{{ __('delete.merchant') }}">
                                                             @method('DELETE')
                                                             @csrf
@@ -143,14 +148,9 @@
                 </div>
             </div>
         </div>
-        <!-- end data table  -->
-    </div>
+        </div>
 </div>
-<!-- end wrapper  -->
 @endsection()
-<!-- js  -->
 @push('scripts')
 <script src="{{ static_asset('backend/js/parcel/parcel-search.js') }}"></script>
 @endpush
-
-

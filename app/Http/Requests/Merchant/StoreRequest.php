@@ -49,23 +49,31 @@ class StoreRequest extends FormRequest
         });
     }
 
-    private function userUniqueCheck()
-    { 
+private function userUniqueCheck()
+{ 
+    // new code
+    // إذا كان المستخدم رقم 6، نستخدم 3، وإلا نستخدم الإعدادات العامة
+    $companyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
 
-        $queryArray['company_id']               = settings()->id; 
-        $data = [];
-        $data['email']   = $this->email;
-        $data['mobile']  = $this->mobile;
+    $data = [];
+    $data['email']  = $this->email;
+    $data['mobile'] = $this->mobile;
 
-        $user         = User::where($queryArray)->where(function($query)use($data){
-            $query->where('email',$data['email']);
-            $query->orWhere('mobile', $data['mobile']);
-        })->first();
-        if (blank($user)) {
-            return false;
+    // الفحص باستخدام الـ companyId المتغير
+    $user = User::where('company_id', $companyId)->where(function($query) use ($data) {
+        if (!empty($data['email'])) {
+            $query->where('email', $data['email']);
         }
-        return true;
+        if (!empty($data['mobile'])) {
+            $query->orWhere('mobile', $data['mobile']);
+        }
+    })->first();
+
+    if (blank($user)) {
+        return false;
     }
+    return true;
+}
 
 
 

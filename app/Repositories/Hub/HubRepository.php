@@ -7,6 +7,10 @@ use Carbon\Carbon;
 
 class HubRepository implements HubInterface{
     public function all(){
+    if( auth()->check() && auth()->user()->user_type == 6){
+                    return Hub::where('company_id',3)->orderByDesc('id')->paginate(10);
+
+        }
         return Hub::where('company_id',settings()->id)->orderByDesc('id')->paginate(10);
     }
     public function filter($request){

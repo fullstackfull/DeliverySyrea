@@ -27,4 +27,7 @@ interface MerchantParcelInterface {
     public function parcelExport($request);
     public function statusWiseParcelList($status);
 
+      /* new code  */
+    public function deliverycompany();
+
 }

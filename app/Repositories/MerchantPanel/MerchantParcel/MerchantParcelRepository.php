@@ -5,6 +5,9 @@ use App\Enums\ApprovalStatus;
 use App\Enums\ParcelStatus;
 use App\Enums\DeliveryType;
 use App\Enums\DeliveryTime;
+use App\Enums\UserType;
+
+use App\Enums\BooleanStatus;
 use App\Enums\Status;
 use App\Http\Resources\MerchantParcelExportResource;
 use App\Http\Services\PushNotificationService;
@@ -34,6 +37,25 @@ class MerchantParcelRepository implements MerchantParcelInterface {
     {
         $this->walletRepo    = $walletRepo;
     }
+
+
+  /* new code */
+  
+    public function deliverycompany()
+    {
+        return User::where('user_type', UserType::ADMIN)->where('id','!=','6')->where('company_owner', BooleanStatus::YES)->orderByDesc('id')->get();
+       
+    }
+
+
+
+ /* end new code */
+
+
+
+
+
+
 
     public function all($merchant_id){
         return Parcel::where('merchant_id',$merchant_id)->orderByDesc('id')->paginate(10);

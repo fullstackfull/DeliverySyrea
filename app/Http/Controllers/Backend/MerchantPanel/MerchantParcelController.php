@@ -80,7 +80,10 @@ class MerchantParcelController extends Controller
         $deliveryCharges = $this->repo->deliveryCharges();
         $packagings = $this->repo->packaging();
         $deliveryTypes      = $this->repo->deliveryTypes();
-        return view('backend.merchant_panel.parcel.create',compact('merchant','merchantShop','deliveryTypes','shops','deliveryCategories','deliveryCharges','packagings'));
+   /* new code */
+              $deliverycompany      = $this->repo->deliverycompany(); 
+       
+        return view('backend.merchant_panel.parcel.create',compact('deliverycompany','merchant','merchantShop','deliveryTypes','shops','deliveryCategories','deliveryCharges','packagings'));
     }
 
     public function store(StoreRequest $request)

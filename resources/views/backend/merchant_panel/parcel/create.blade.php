@@ -81,6 +81,35 @@
                                     @enderror
                                 </div>
 
+
+
+<!-- new code -->
+
+        <div class="form-group col-12 col-md-6">
+                                    <label for="pickup_phone">delivary company</label>
+                                            <select style="width: 100%" id="category_id" class="form-control select2"
+                                        name="delivery_company" class="form-control @error('category_id') is-invalid @enderror"
+                                        data-url="{{ route('merchant-panel.parcel.deliveryCategory.deliveryWeight') }}"
+                                        required="">
+                                        <option value=""> 
+                                  
+                                    
+                                    </option>
+                                                         @foreach ($deliverycompany as $category)
+    <option value="{{ $category->id }}">
+        {{ $category->name }}
+    </option>
+@endforeach
+                                    </select>
+                                    @error('pickup_phone')
+                                        <small class="text-danger mt-2">{{ $message }}</small>
+                                    @enderror
+                                </div>
+
+
+<!-- end new code -->
+
+
                                 <div class="form-group col-12 col-md-6">
                                     <label for="cash_collection">{{ __('parcel.cash_collection') }} </label> <span
                                         class="text-danger">*</span>

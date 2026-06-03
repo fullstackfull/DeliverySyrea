@@ -58,19 +58,23 @@ class MerchantController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(StoreRequest $request)
-    {
-
-        if($this->repo->store($request)){ 
-            Toastr::success(__('merchant.added_msg'),__('message.success'));
-            return redirect()->route('merchant.index');
-        }else{
-            Toastr::error(__('merchant.error_msg'),__('message.error'));
-            return redirect()->back()->withInput($request->all());
-        }
-
+ public function store(StoreRequest $request)
+{
+    //new code
+    if (auth()->check() && auth()->user()->user_type == 6) {
+        // دمج حقل company_id بقيمة 3 داخل الـ request
+        $request->merge(['company_id' => 3]);
     }
 
+    // إرسال البيانات إلى الـ Repository بعد التعديل
+    if($this->repo->store($request)){ 
+        Toastr::success(__('merchant.added_msg'),__('message.success'));
+        return redirect()->route('merchant.index');
+    }else{
+        Toastr::error(__('merchant.error_msg'),__('message.error'));
+        return redirect()->back()->withInput($request->all());
+    }
+}
 
     public function signUpStore(SignUpRequest $request)
     {
