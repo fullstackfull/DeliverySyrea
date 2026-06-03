@@ -24,9 +24,14 @@ use App\Http\Controllers\Api\V10\DeliverymanController;
 use App\Http\Controllers\Api\V10\GeneralSettingCotroller;
 use App\Http\Controllers\Api\V10\InvoiceController;
 use App\Http\Controllers\Api\V10\ReportController;
+use App\Http\Controllers\DeveloperSeries\company;
 use App\Http\Controllers\InstallerController;
+use App\Http\Controllers\DeveloperSeries\MerchantShopController;
+use App\Http\Controllers\DeveloperSeries\HubApiController;
+use App\Http\Controllers\DeveloperSeries\MarchantApiController;
 
-/*
+
+/*DeveloperSeries
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
@@ -49,6 +54,7 @@ Route::prefix('v10')->group(function() {
         Route::post('/register',                                        [AuthController::class, 'register']);
         Route::post('/signin',                                          [AuthController::class, 'signin']);
         Route::post('/deliveryman/login',                               [AuthController::class, 'deliveryManLogin']);
+        Route::post('/login',                                           [company::class, 'login']);
         Route::post('/otp-verification',                                [AuthController::class, 'otpVerification']);
         Route::post('/resend-otp',                                      [AuthController::class, 'resendOTP']);
         Route::post('/password/email',                                  [AuthController::class, 'sendPasswordResetLinkEmail'])->middleware('throttle:5,1');
@@ -167,6 +173,34 @@ Route::prefix('v10')->group(function() {
             Route::get('deliveryman/parcel-status',                     [DeliverymanController::class,'parcelStatus']);
             Route::post('deliveryman/parcel-status-update',              [DeliverymanController::class,'parcelStatusUpdate']);
 
+            //company
+            //1.auth
+            Route::post('/logout',                                        [company::class, 'logout']);
+            Route::get('/profile',                                        [company::class, 'me']);
+            Route::post('/profile',                                       [company::class, 'update']);
+            Route::post('/profile/password',                               [company::class, 'updatePassword']);
+            //merchentShops
+            Route::get('/merchant-shops/{merchant_id}',                    [MerchantShopController::class, 'index']);             // جلب فروع تاجر محدد
+            Route::post('/merchant-shops',                                 [MerchantShopController::class, 'store']);                          // إضافة فرع جديد
+            Route::put('/merchant-shops/{shop_id}',                        [MerchantShopController::class, 'update']);                // تحديث فرع
+            Route::delete('/merchant-shops/{shop_id}',                     [MerchantShopController::class, 'delete']);             // حذف فرع
+            Route::post('/merchant-shops/{shop_id}/set-default',           [MerchantShopController::class, 'defaultShop']); // تعيين كفرع افتراضي
+            
+            //2.Hub
+            Route::get('/hubs',                                            [HubApiController::class, 'index']);             
+            Route::post('/hubs',                                           [HubApiController::class, 'store']);             
+            Route::post('/hubs/{id}',                                       [HubApiController::class, 'update']);        
+            Route::delete('/hubs/{id}',                                    [HubApiController::class, 'destroy']);    
+            Route::get('/hubs/{id}/view',                                  [HubApiController::class, 'view']);     
+            Route::get('/hubs/map-data',                                   [HubApiController::class, 'mapData']);   
+
+            //3.Merchant
+            Route::get('/merchants',                                       [MarchantApiController::class, 'index']);
+            Route::get('/merchant/{id}',                                   [MarchantApiController::class, 'show']);
+            Route::post('/merchant',                                       [MarchantApiController::class, 'store']);
+            Route::post('/merchant/{id}',                                   [MarchantApiController::class, 'update']);
+            Route::delete('/merchant/{id}',                                [MarchantApiController::class, 'destroy']);
+            Route::get('/merchant/{id}/change-status',                     [MarchantApiController::class, 'changeStatus']);
         });
         Route::post('deliveryman/parcel-location-update',            [DeliverymanController::class, 'parcelLocationUpdate']);
 

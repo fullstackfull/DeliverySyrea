@@ -22,6 +22,7 @@ class ProfileRepository implements ProfileInterface{
             $user                   = User::find($id);
             $user->name             = $request->name;
             $user->address          = $request->address;
+            $user->mobile           =$request->mobile;
             if($request->image != null)
             {
                 $user->image_id = $this->file($user->image_id, $request->image);

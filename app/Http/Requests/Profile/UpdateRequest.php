@@ -26,6 +26,11 @@ class UpdateRequest extends FormRequest
         return [
             'name'    => ['required'],
             'address' => ['required'],
+             'mobile'  => [
+                'sometimes',       
+                'nullable',
+                'max:14',
+            ],
             'image'   => 'nullable|image|mimes:jpeg,png,jpg|max:5098',
         ];
     }

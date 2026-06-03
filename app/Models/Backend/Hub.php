@@ -10,7 +10,7 @@ use Spatie\Activitylog\LogOptions;
 class Hub extends Model
 {
     use HasFactory, LogsActivity;
-    protected $fillable = ['name','phone','address'];
+    protected $fillable = ['company_id','name','phone','address'];
 
     // Get all row. Descending order using scope.
     public function scopeOrderByDesc($query, $data)

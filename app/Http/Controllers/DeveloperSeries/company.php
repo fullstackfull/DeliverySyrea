@@ -1,0 +1,239 @@
+<?php
+
+namespace App\Http\Controllers\DeveloperSeries;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use App\Models\User;
+use App\Enums\UserType;
+use App\Repositories\Profile\ProfileInterface;
+use App\Http\Resources\DeveloperSeries\LoginResource;
+use App\Http\Resources\DeveloperSeries\UserResource;
+use App\Http\Requests\Profile\UpdateRequest;
+use App\Http\Requests\Profile\UpdatePasswordRequest;
+class company extends Controller
+{
+    protected $repo;
+    
+    public function __construct(ProfileInterface $repo)
+    {
+        $this->repo = $repo;
+    }
+ public function login(Request $request)
+ {
+    
+    $request->validate([
+        'email' => 'required|string',
+        'password' => 'required|string',
+        'device_token' => 'nullable|string', 
+    ]);
+
+    
+    $user = User::where(function($query) use ($request) {
+        $query->where('email', $request->email)
+              ->orWhere('mobile', $request->email);
+    })->first();
+
+    
+    if (!$user || !Hash::check($request->password, $user->password)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'البيانات المدخلة غير صحيحة',
+            'errors' => ['credentials' => ['The provided credentials are incorrect.']]
+        ], 401);
+    }
+
+    if (tenant()) {
+        if ($user->user_type == UserType::ADMIN) {
+            return response()->json([
+                'success' => false,
+                'message' => 'غير مسموح لهذا النوع من الحسابات بالدخول هنا'
+            ], 403);
+        }
+        if ($user->company_id != settings()->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'هذا الحساب غير مرتبط بهذه الشركة'
+            ], 403);
+        }
+    } else {
+        if ($user->user_type != UserType::ADMIN) {
+            return response()->json([
+                'success' => true,
+                'message' => 'تم الدخول بنجاح، يرجى استخدام نطاق الشركة',
+                'data' => [
+                    'tenant_domain' => $user->tenantDetails->domains[0]->domain ?? null,
+                    'user_type' => $user->user_type
+                ]
+            ], 200);
+        }
+    }
+
+    if (method_exists($this, 'hasTooManyLoginAttempts') &&
+        $this->hasTooManyLoginAttempts($request)) {
+        
+        $seconds = $this->limiter()->availableIn(
+            $this->throttleKey($request)
+        );
+        
+        return response()->json([
+            'success' => false,
+            'message' => 'تم تجاوز عدد محاولات الدخول، حاول بعد ' . $seconds . ' ثانية',
+            'retry_after' => $seconds
+        ], 429);
+    }
+
+    $token = $user->createToken($request->device_name ?? 'mobile-app')->plainTextToken;
+
+     if ($request->filled('device_token')) {
+          $user->update([
+            'fcm_token' => $request->device_token,
+            'last_login_at' => now()
+          ]);
+        }
+   
+      $user->loadMissing('company');
+      return (new LoginResource(
+       $user, 
+       $token, 
+       null, 
+       $tenantDomain ?? null
+       ))->response()->setStatusCode(200);
+ }
+
+ public function logout(Request $request)
+ {
+    try {
+        $user = $request->user();
+        
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'لم يتم العثور على جلسة صالحة'
+            ], 401);
+        }
+
+        $user->currentAccessToken()->delete();
+        $user->update([
+            'fcm_token' => null
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تسجيل الخروج بنجاح'
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'حدث خطأ أثناء تسجيل الخروج',
+            'error' => config('app.debug') ? $e->getMessage() : null
+        ], 500);
+    }
+ }
+
+ public function me(Request $request)
+    {
+        try {
+            $user = $this->repo->get($request->user()->id);
+            
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'لم يتم العثور على بيانات المستخدم'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم جلب البيانات بنجاح',
+                'data' => new UserResource($user)
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في جلب البيانات',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
+
+public function update(UpdateRequest $request)
+    {
+        try {
+            $user = $request->user();
+            $data = $request->validated(); 
+            if ($request->hasFile('image')) {
+                if ($user->image && !filter_var($user->image, FILTER_VALIDATE_URL)) {
+                    Storage::disk('public')->delete($user->image);
+                }
+                $imagePath = $request->file('image')->store('image', 'public');
+                $data['image'] = $imagePath;
+            }
+
+            $request->merge($data);
+
+            $result = $this->repo->update($user->id, $request);
+            
+            if ($result) {
+                $updatedUser = $this->repo->get($user->id);
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => 'تم تحديث الملف الشخصي بنجاح',
+                    'data' => new UserResource($updatedUser)
+                ], 200);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'حدث خطأ أثناء تحديث البيانات'
+                ], 500);
+            }
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في تحديث الملف الشخصي',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+}
+
+ public function updatePassword(UpdatePasswordRequest $request)
+    {
+        try {
+            $userId = $request->user()->id;
+            
+            $result = $this->repo->updatePassword($userId, $request);
+            
+            if ($result == 1) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'تم تحديث كلمة المرور بنجاح'
+                ], 200);
+            } elseif ($result == 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'كلمة المرور القديمة غير صحيحة',
+                    'errors' => ['old_password' => ['كلمة المرور القديمة غير صحيحة']]
+                ], 422);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'حدث خطأ أثناء تحديث كلمة المرور'
+                ], 500);
+            }
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ في تحديث كلمة المرور',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
+}
