@@ -126,6 +126,43 @@ use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Database\Models\Domain;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
+use Illuminate\Support\Facades\Http;
+
+
+
+Route::get('ROUTE/API', function () {
+
+
+
+    $response = Http::timeout(60)
+        ->withHeaders([
+            'Authorization' => env('ORS_API_KEY'),
+            'Accept' => 'application/geo+json',
+        ])
+        ->get('https://api.openrouteservice.org/v2/directions/driving-car', [
+            'start' => '36.276598,33.513609', // lng,lat
+            'end'   => '36.090045,33.589062', // lng,lat
+        ]);
+
+    // 👇 مهم جدًا: تحقق من النجاح
+    if ($response->failed()) {
+        return [
+            'error' => true,
+            'status' => $response->status(),
+            'body' => $response->body(),
+        ];
+    }
+
+    return [
+        'distance_km' =>
+            $response['features'][0]['properties']['segments'][0]['distance'] / 1000,
+
+        'duration_min' =>
+            $response['features'][0]['properties']['segments'][0]['duration'] / 60,
+    ];
+});
+
+
 
 
 //installer

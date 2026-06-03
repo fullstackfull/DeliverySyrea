@@ -123,9 +123,9 @@ class CompanyRepository implements CompanyInterface
                 'fragile_liquid_status'         => Status::ACTIVE,
                 'fragile_liquid_charge'         => 20,
                 'same_day'                      => 1,
-                'next_day'                      => 1,
-                'sub_city'                      => 1,
-                'outside_City'                  => 1
+                'next_day'                      => 2,
+                'sub_city'                      => 3,
+                'outside_City'                  => 4
             ];
             foreach ($config as $key => $value) {
                 $confg           = new Config();
