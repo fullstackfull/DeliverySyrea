@@ -131,11 +131,15 @@
                                         data-url="{{ route('parcel.deliveryCategory.deliveryWeight') }}">
                                         <option value=""> {{ __('menus.select') }} {{ __('levels.category') }}
                                         </option>
-                                        @foreach ($deliveryCharges as $deliverycharge)
-                                            <option value="{{ $deliveryCategories[$deliverycharge]->id }}"
-                                                {{ old('category_id') == $deliveryCategories[$deliverycharge]->id ? 'selected' : '' }}>
-                                                {{ $deliveryCategories[$deliverycharge]->title }}</option>
-                                        @endforeach
+                                 @foreach ($deliveryCharges as $categoryId)
+
+    <option value="{{ $categoryId }}"
+        {{ old('category_id') == $categoryId ? 'selected' : '' }}>
+
+        {{ $deliveryCategories[$categoryId]->title ?? '' }}
+    </option>
+
+@endforeach
                                     </select>
                                     @error('category_id')
                                         <small class="text-danger mt-2">{{ $message }}</small>

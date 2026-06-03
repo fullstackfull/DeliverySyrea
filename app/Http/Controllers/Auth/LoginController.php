@@ -31,7 +31,7 @@ class LoginController extends Controller
     // Auth login 
     public function login(Request $request)
     {
-        
+    
         // Active Remember me 24 houre
         if($request->remember != null)
         {
@@ -51,6 +51,10 @@ class LoginController extends Controller
             $query->orWhere('mobile',$request->email);
         })->first();
         
+
+
+
+
         if(tenant()):
             if($user && $user->user_type == UserType::SUPER_ADMIN):
                 return $this->sendFailedLoginResponse($request);
