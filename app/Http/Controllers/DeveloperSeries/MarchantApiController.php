@@ -69,7 +69,7 @@ class MarchantApiController extends Controller
     public function store(StoreRequest $request)
     {
         try {
-            $merchant = $this->repo->storeApi($request);
+            $merchant = $this->repo->store($request);
             
             if ($merchant) {
                 return response()->json([
@@ -107,7 +107,7 @@ class MarchantApiController extends Controller
                 ], 404);
             }
 
-            $result = $this->repo->updateApi($id, $request);
+            $result = $this->repo->update($id, $request);
             
             if ($result) {
                 $updatedMerchant = $this->repo->get($id);
@@ -169,6 +169,7 @@ class MarchantApiController extends Controller
             ], 500);
         }
     }
+
 
     public function changeStatus($id)
     {

@@ -41,7 +41,7 @@ class company extends Controller
     if (!$user || !Hash::check($request->password, $user->password)) {
         return response()->json([
             'success' => false,
-            'message' => 'البيانات المدخلة غير صحيحة',
+            'message' => 'The entered data is incorrect.',
             'errors' => ['credentials' => ['The provided credentials are incorrect.']]
         ], 401);
     }
@@ -50,20 +50,20 @@ class company extends Controller
         if ($user->user_type == UserType::ADMIN) {
             return response()->json([
                 'success' => false,
-                'message' => 'غير مسموح لهذا النوع من الحسابات بالدخول هنا'
+                'message' => 'This type of account is not allowed to access this site.'
             ], 403);
         }
         if ($user->company_id != settings()->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'هذا الحساب غير مرتبط بهذه الشركة'
+                'message' => 'This account is not affiliated with this company.'
             ], 403);
         }
     } else {
         if ($user->user_type != UserType::ADMIN) {
             return response()->json([
                 'success' => true,
-                'message' => 'تم الدخول بنجاح، يرجى استخدام نطاق الشركة',
+                'message' => 'Successful login, please use the company domain',
                 'data' => [
                     'tenant_domain' => $user->tenantDetails->domains[0]->domain ?? null,
                     'user_type' => $user->user_type
@@ -81,7 +81,7 @@ class company extends Controller
         
         return response()->json([
             'success' => false,
-            'message' => 'تم تجاوز عدد محاولات الدخول، حاول بعد ' . $seconds . ' ثانية',
+            'message' => 'The number of login attempts has been exceeded, please try again'. $seconds .'second',
             'retry_after' => $seconds
         ], 429);
     }

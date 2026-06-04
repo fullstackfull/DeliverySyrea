@@ -28,6 +28,8 @@ class UpdateHubRequest extends FormRequest
             'name'    => 'required|string|max:191|unique:hubs,name,'.Request::input('id'),
             'phone'   => ['required','numeric','digits_between:11,14'],
             'address' => ['required','string','max:191'],
+            'status'  => ['nullable', 'in:0,1'], 
+
         ];
     }
 }

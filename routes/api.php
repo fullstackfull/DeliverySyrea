@@ -29,6 +29,8 @@ use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\DeveloperSeries\MerchantShopController;
 use App\Http\Controllers\DeveloperSeries\HubApiController;
 use App\Http\Controllers\DeveloperSeries\MarchantApiController;
+use App\Http\Controllers\DeveloperSeries\WalletApiController;
+use App\Http\Controllers\DeveloperSeries\ParcelApiController;
 
 
 /*DeveloperSeries
@@ -179,13 +181,7 @@ Route::prefix('v10')->group(function() {
             Route::get('/profile',                                        [company::class, 'me']);
             Route::post('/profile',                                       [company::class, 'update']);
             Route::post('/profile/password',                               [company::class, 'updatePassword']);
-            //merchentShops
-            Route::get('/merchant-shops/{merchant_id}',                    [MerchantShopController::class, 'index']);             // جلب فروع تاجر محدد
-            Route::post('/merchant-shops',                                 [MerchantShopController::class, 'store']);                          // إضافة فرع جديد
-            Route::put('/merchant-shops/{shop_id}',                        [MerchantShopController::class, 'update']);                // تحديث فرع
-            Route::delete('/merchant-shops/{shop_id}',                     [MerchantShopController::class, 'delete']);             // حذف فرع
-            Route::post('/merchant-shops/{shop_id}/set-default',           [MerchantShopController::class, 'defaultShop']); // تعيين كفرع افتراضي
-            
+          
             //2.Hub
             Route::get('/hubs',                                            [HubApiController::class, 'index']);             
             Route::post('/hubs',                                           [HubApiController::class, 'store']);             
@@ -201,6 +197,19 @@ Route::prefix('v10')->group(function() {
             Route::post('/merchant/{id}',                                   [MarchantApiController::class, 'update']);
             Route::delete('/merchant/{id}',                                [MarchantApiController::class, 'destroy']);
             Route::get('/merchant/{id}/change-status',                     [MarchantApiController::class, 'changeStatus']);
+
+            //4.Wallet
+            Route::get('/wallets',                                                [WalletApiController::class, 'requestIndex']);
+            Route::post('/wallet/recharge',                                       [WalletApiController::class, 'adminstore']);
+            Route::post('/wallet/approve/{id}',                                    [WalletApiController::class, 'approve']);
+            Route::post('/wallet/reject/{id}',                                     [WalletApiController::class, 'reject']);
+            Route::delete('/wallet/delete/{id}',                                  [WalletApiController::class, 'delete']);
+            
+            //5.parcel
+            Route::get('parcel/index',                                          [ParcelApiController::class, 'index']);
+            Route::get('parcel/filter',                                          [ParcelApiController::class, 'filter']);
+            Route::get('parcel/store',                                          [ParcelApiController::class, 'store']);
+
         });
         Route::post('deliveryman/parcel-location-update',            [DeliverymanController::class, 'parcelLocationUpdate']);
 
