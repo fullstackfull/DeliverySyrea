@@ -113,7 +113,10 @@ public function index1(Request $request)
         $deliveryCharges    = $this->repo->deliveryCharges();
         $packagings         = $this->repo->packaging();
         $deliveryTypes      = $this->repo->deliveryTypes(); 
-        return view('backend.parcel.create',compact('merchants','deliveryCategories','deliveryCharges','deliveryTypes','packagings'));
+        /* new code */ 
+        $deliverycompany      = $this->repo->deliverycompany(); 
+
+        return view('backend.parcel.create',compact('deliverycompany','merchants','deliveryCategories','deliveryCharges','deliveryTypes','packagings'));
     }
 
 

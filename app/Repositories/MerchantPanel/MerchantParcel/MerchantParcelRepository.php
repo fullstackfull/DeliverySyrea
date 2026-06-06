@@ -43,7 +43,7 @@ class MerchantParcelRepository implements MerchantParcelInterface {
   
     public function deliverycompany()
     {
-        return User::where('user_type', UserType::ADMIN)->where('id','!=','6')->where('company_owner', BooleanStatus::YES)->orderByDesc('id')->get();
+        return User::where('user_type', UserType::ADMIN)->where('id','!=','6')->where('company_owner', BooleanStatus::YES)->where('status',1)->orderByDesc('id')->get(['id','name','company_type']);
        
     }
 

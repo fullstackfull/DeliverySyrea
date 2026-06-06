@@ -11,6 +11,8 @@ use App\Imports\ParcelImport;
 use App\Models\Backend\DeliveryCharge;
 use App\Repositories\Merchant\MerchantInterface;
 use App\Repositories\MerchantDeliveryCharge\MerchantDeliveryChargeInterface;
+use App\Models\User;
+
 use App\Repositories\MerchantPanel\MerchantParcel\MerchantParcelInterface;
 use App\Repositories\MerchantPanel\Shops\ShopsInterface;
 use App\Traits\ApiReturnFormatTrait;
@@ -32,10 +34,14 @@ class ParcelController extends Controller
     protected $shop;
     protected $deliveryCharges;
     protected $merchantDeliveryCharges;
-    public function __construct(MerchantParcelInterface $repo, MerchantInterface $merchant, ShopsInterface $shop,DeliveryChargeInterface $deliveryCharges, MerchantDeliveryChargeInterface $merchantDeliveryCharges)
+   
+
+    
+    public function __construct( MerchantParcelInterface $repo, MerchantInterface $merchant, ShopsInterface $shop,DeliveryChargeInterface $deliveryCharges, MerchantDeliveryChargeInterface $merchantDeliveryCharges)
     {
         $this->merchant = $merchant;
         $this->repo = $repo;
+    
         $this->shop = $shop;
         $this->deliveryCharges = $deliveryCharges;
         $this->merchantDeliveryCharges = $merchantDeliveryCharges;
@@ -97,7 +103,7 @@ public function deliveryWeight(Request $request)
             $deliveryCategories = $this->repo->deliveryCategories();
             $packagings = $this->repo->packaging();
             $deliveryTypes      = $this->repo->deliveryTypes();
-
+            $deliverycompany      = $this->repo->deliverycompany();   
             $codCharges = [];
             $i = 0;
             if(!blank($merchant)){
@@ -112,7 +118,7 @@ public function deliveryWeight(Request $request)
             $deliveryCharges = DeliveryChargeResource::collection($this->merchantDeliveryCharges->getAll($merchant->id));
 
 
-            return $this->responseWithSuccess(__('parcel.parcel_create'), ['merchant'=>$merchant,'shops'=>$shops,'deliveryCategories'=>$deliveryCategories,'deliveryCharges'=>$deliveryCharges,'codCharges'=>$codCharges,'packagings'=>$packagings, 'fragileLiquid'=>$fragileLiquid, 'deliveryTypes'=>$deliveryTypes], 200);
+            return $this->responseWithSuccess(__('parcel.parcel_create'), ['delivery_company'=>$deliverycompany ,'merchant'=>$merchant,'shops'=>$shops,'deliveryCategories'=>$deliveryCategories,'deliveryCharges'=>$deliveryCharges,'codCharges'=>$codCharges,'packagings'=>$packagings, 'fragileLiquid'=>$fragileLiquid, 'deliveryTypes'=>$deliveryTypes], 200);
         }catch (\Exception $exception){
             return $this->responseWithError(__('parcel.parcel_create'), [], 500);
 
@@ -122,6 +128,11 @@ public function deliveryWeight(Request $request)
 
     public function store(Request $request)
     {
+/* new code*/
+ if ($request->company && User::where('id', $request->company)->value('company_type') == \App\Enums\CompanyType::DELIVERY) {
+    return response('test');
+}
+/*end new code*/
         $validator = new StoreRequest();
         $validator = Validator::make($request->all(), $validator->rules());
 
