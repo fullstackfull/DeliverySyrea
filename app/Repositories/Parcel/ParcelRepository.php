@@ -336,6 +336,16 @@ class ParcelRepository implements ParcelInterface {
         return Str::upper(settings()->par_track_prefix).random_int(11111111,99999999);
     }
 
+
+
+
+
+
+
+
+
+
+
     public function store($request) {
 
         try {
@@ -510,6 +520,20 @@ class ParcelRepository implements ParcelInterface {
         }
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
     public function duplicateStore($request)
     {
         try {

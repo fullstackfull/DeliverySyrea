@@ -19,8 +19,8 @@ class MerchantShops extends Model
         'name',
         'contact_no',
         'address',
-        'merchant_long',
-        'merchant_lat',
+        'long',
+        'lat',
 
     ];
 

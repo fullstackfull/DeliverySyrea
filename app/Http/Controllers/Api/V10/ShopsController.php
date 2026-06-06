@@ -35,6 +35,8 @@ class ShopsController extends Controller
 
 
     public function store(Request $request){
+
+   
         $validator = new StoreRequest();
         $validator = Validator::make($request->all(), $validator->rules());
 

@@ -62,23 +62,23 @@ class MerchantRepository implements MerchantInterface{
 
     //     try {
 
-<<<<<<< Updated upstream
-            DB::beginTransaction();
+
+       //     DB::beginTransaction();
 
 
-        $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
+    //    $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
 
-            $cod_charges = [];
-            foreach($request->area as $key => $area){
-                $cod_charges[$area] = $request->charge[$area];
-            }
-=======
+      //      $cod_charges = [];
+      //      foreach($request->area as $key => $area){
+         //       $cod_charges[$area] = $request->charge[$area];
+      //      }
+
     //         DB::beginTransaction();
     //         $cod_charges = [];
     //         foreach($request->area as $key => $area){
     //             $cod_charges[$area] = $request->charge[$area];
     //         }
->>>>>>> Stashed changes
+//// >>>>>>> Stashed changes
 
 
     //         $uniqueID                           =  $this->generateUniqueID();
@@ -185,6 +185,7 @@ class MerchantRepository implements MerchantInterface{
 
     try {
         DB::beginTransaction();
+        $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
 
         // 2. معالجة آمنة للمصفوفات (تمنع انهيار الويب أو الموبايل)
         $cod_charges = [];
