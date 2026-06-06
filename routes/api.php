@@ -32,6 +32,7 @@ use App\Http\Controllers\DeveloperSeries\MarchantApiController;
 use App\Http\Controllers\DeveloperSeries\WalletApiController;
 use App\Http\Controllers\DeveloperSeries\ParcelApiController;
 use App\Http\Controllers\Backend\ParcelController as ParcelController1;
+use App\Http\Controllers\DeveloperSeries\DeliveryManApiController;
 
 /*DeveloperSeries
 |--------------------------------------------------------------------------
@@ -132,6 +133,7 @@ Route::prefix('v10')->group(function() {
             Route::post('support/reply',                                [SupportController::class,'supportReply']);
 
             Route::get('parcel/index',                                  [ParcelController::class,'index']);
+         Route::post('parcel/delivery-category',                        [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
             Route::get('parcel/create',                                 [ParcelController::class,'create']);
             Route::post('parcel/store',                                 [ParcelController::class,'store']);
             Route::post('parcel/delivery-category',                 [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
@@ -179,46 +181,54 @@ Route::prefix('v10')->group(function() {
 
             //company
             //1.auth
-            Route::post('/logout',                                        [company::class, 'logout']);
-            Route::get('/profile',                                        [company::class, 'me']);
-            Route::post('/profile',                                       [company::class, 'update']);
-            Route::post('/profile/password',                               [company::class, 'updatePassword']);
+            Route::post('/logoutMar',                                        [company::class, 'logout']);
+            Route::get('/profileMar',                                        [company::class, 'me']);
+            Route::post('/profileMar',                                       [company::class, 'update']);
+            Route::post('/profile/passwordMar',                               [company::class, 'updatePassword']);
           
             //2.Hub
-            Route::get('/hubs',                                            [HubApiController::class, 'index']);             
-            Route::post('/hubs',                                           [HubApiController::class, 'store']);             
-            Route::post('/hubs/{id}',                                       [HubApiController::class, 'update']);        
-            Route::delete('/hubs/{id}',                                    [HubApiController::class, 'destroy']);    
-            Route::get('/hubs/{id}/view',                                  [HubApiController::class, 'view']);     
-            Route::get('/hubs/map-data',                                   [HubApiController::class, 'mapData']);   
+            Route::get('/hubsMar',                                            [HubApiController::class, 'index']);             
+            Route::post('/hubsMar',                                           [HubApiController::class, 'store']);             
+            Route::post('/hubsMar/{id}',                                       [HubApiController::class, 'update']);        
+            Route::delete('/hubsMar/{id}',                                    [HubApiController::class, 'destroy']);    
+            Route::get('/hubsMar/{id}/view',                                  [HubApiController::class, 'view']);     
+            Route::get('/hubsMar/map-data',                                   [HubApiController::class, 'mapData']);   
 
             //3.Merchant
-            Route::get('/merchants',                                       [MarchantApiController::class, 'index']);
-            Route::get('/merchant/{id}',                                   [MarchantApiController::class, 'show']);
-            Route::post('/merchant',                                       [MarchantApiController::class, 'store']);
-            Route::post('/merchant/{id}',                                   [MarchantApiController::class, 'update']);
-            Route::delete('/merchant/{id}',                                [MarchantApiController::class, 'destroy']);
-            Route::get('/merchant/{id}/change-status',                     [MarchantApiController::class, 'changeStatus']);
+            Route::get('/merchantsMar',                                       [MarchantApiController::class, 'index']);
+            Route::get('/merchantMar/{id}',                                   [MarchantApiController::class, 'show']);
+            Route::post('/merchantMar',                                       [MarchantApiController::class, 'store']);
+            Route::post('/merchantMar/{id}',                                   [MarchantApiController::class, 'update']);
+            Route::delete('/merchantMar/{id}',                                [MarchantApiController::class, 'destroy']);
+            Route::get('/merchantMar/{id}/change-status',                     [MarchantApiController::class, 'changeStatus']);
 
             //4.Wallet
-            Route::get('/wallets',                                                [WalletApiController::class, 'requestIndex']);
-            Route::post('/wallet/recharge',                                       [WalletApiController::class, 'adminstore']);
-            Route::post('/wallet/approve/{id}',                                    [WalletApiController::class, 'approve']);
-            Route::post('/wallet/reject/{id}',                                     [WalletApiController::class, 'reject']);
-            Route::delete('/wallet/delete/{id}',                                  [WalletApiController::class, 'delete']);
+            Route::get('/walletsMar',                                                [WalletApiController::class, 'requestIndex']);
+            Route::post('/walletMar/recharge',                                       [WalletApiController::class, 'adminstore']);
+            Route::post('/walletMar/approve/{id}',                                    [WalletApiController::class, 'approve']);
+            Route::post('/walletMar/reject/{id}',                                     [WalletApiController::class, 'reject']);
+            Route::delete('/walletMar/delete/{id}',                                  [WalletApiController::class, 'delete']);
             
             //5.parcel
-           // Route::get('parcel/index',                                          [ParcelApiController::class, 'index']);
-          //  Route::get('parcel/filter',                                          [ParcelApiController::class, 'filter']);
-           // Route::get('parcel/store',                                          [ParcelApiController::class, 'store']);
 
-        
                   Route::get('new/parcel/index',                          [ParcelController1::class, 'index1'])->name('parcel.index');
                         Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('parcel.create');
                         Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('parcel.store');
         
         
            });
+            Route::get('parcel/index',                                          [ParcelApiController::class, 'index']);
+            Route::get('parcel/filter',                                          [ParcelApiController::class, 'filter']);
+            Route::get('parcel/store',                                          [ParcelApiController::class, 'store']);
+            
+            //6.DelivaryMan
+            Route::get('deliverymanMar',                                            [DeliverymanApiController::class, 'index']);
+            Route::get('deliverymanMar/filter',                                     [DeliverymanApiController::class, 'filter']);
+            Route::post('deliverymanMar',                                           [DeliverymanApiController::class, 'store']);
+            Route::get('deliverymanMar/{id}',                                       [DeliverymanApiController::class, 'show']);
+            Route::post('deliverymanMar/{id}',                                       [DeliverymanApiController::class, 'update']);
+            Route::delete('deliverymanMar/{id}',                                    [DeliverymanApiController::class, 'destroy']);
+        });
         Route::post('deliveryman/parcel-location-update',            [DeliverymanController::class, 'parcelLocationUpdate']);
 
     });
@@ -228,6 +238,6 @@ Route::prefix('v10')->group(function() {
     Route::post('/contact-us',                                          [ParcelController::class,'ContactUs']);
     Route::post('/subscribe',                                           [ParcelController::class,'subscribe']);
     Route::get('/delivery-charges',                                     [ParcelController::class, 'DeliveryCharges']);
-});
+
 
 

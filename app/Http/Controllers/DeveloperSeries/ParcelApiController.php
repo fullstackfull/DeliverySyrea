@@ -16,7 +16,8 @@ use App\Repositories\DeliveryMan\DeliveryManInterface;
 use App\Repositories\Hub\HubInterface;
 use App\Repositories\Merchant\MerchantInterface;
 use App\Repositories\MerchantPanel\Shops\ShopsInterface;
-use App\Repositories\Parcel\ParcelInterface;
+//use App\Repositories\Parcel\ParcelInterface;
+use App\Repositories\MerchantPanel\MerchantParcel\MerchantParcelInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 class ParcelApiController extends Controller
@@ -28,7 +29,7 @@ class ParcelApiController extends Controller
     protected $hub;
 
     public function __construct(
-        ParcelInterface $repo,
+        MerchantParcelInterface $repo,
         MerchantInterface $merchant,
         ShopsInterface $shop,
         DeliveryManInterface $deliveryman,
@@ -93,81 +94,23 @@ class ParcelApiController extends Controller
             ], 500);
         }
     }
-
-    public function store(Request $request)
+public function store(StoreRequest $request)
 {
-    $validator = Validator::make($request->all(), [
-        'merchant_id' => 'required|exists:merchants,id',
-      //  'shop_id' => 'required|exists:merchant_shops,id',
-        'customer_name' => 'required|string|max:255',
-        'customer_phone' => 'required|string',
-        'customer_address' => 'required|string',
-        'pickup_address' => 'required|string',
-        'pickup_phone' => 'required|string',
-        'category_id' => 'required|exists:delivery_categories,id',
-        'delivery_type_id' => 'required|integer',
-        'weight' => 'required|numeric',
-        'cash_collection' => 'required|numeric',
-        'selling_price' => 'required|numeric',
-        'cod_amount' => 'required|numeric',
-        'pickup_date' => 'required|date',
-        'delivery_date' => 'required|date',
-     ]);
-
-     if ($validator->fails()) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation failed',
-            'errors' => $validator->errors()
-        ], 422);
-     }
-
-     try {
-        // التحقق من الاشتراك
-        $parcel_count = Parcel::companywise()->count();
-        if (!settings()->subscription) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Subscription required'
-            ], 403);
+    try {
+       $merchant = Merchant::find($request->merchant_id);
+        
+        $result = $this->repo->store($request, $merchant->id);
+        
+        if ($result === true) {
+            return $this->responseWithSuccess(__('parcel.added_msg'), [], 200);
+        } else {
+            // إذا أرجع الـ Repository رسالة خطأ نصية
+            $errorMsg = is_string($result) ? $result : __('parcel.error_msg');
+            return $this->responseWithError($errorMsg, [], 500);
         }
-
-        if (settings()->subscription && settings()->subscription->parcel_count <= $parcel_count) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Parcel limit exceeded. Please upgrade your package.'
-            ], 403);
-        }
-
-        // التحقق من رصيد المحفظة
-        $merchant = Merchant::find($request->merchant_id);
-        if ($merchant->wallet_use_activation == Status::ACTIVE) {
-            $chargeDetails = json_decode($request->chargeDetails);
-            if ($chargeDetails && $chargeDetails->totalDeliveryChargeAmount > $merchant->wallet_balance) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Merchant has insufficient wallet balance'
-                ], 400);
-            }
-        }
-
-        if ($this->repo->store($request)) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Parcel created successfully'
-            ], 201);
-        }
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to create parcel'
-        ], 500);
     } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Error creating parcel',
-            'error' => $e->getMessage()
-        ], 500);
+        \Log::error('Parcel Store API Error: ' . $e->getMessage());
+        return $this->responseWithError(__('parcel.error_msg'), [], 500);
     }
 }
     /**

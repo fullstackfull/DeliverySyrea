@@ -78,8 +78,6 @@ class MerchantRepository implements MerchantInterface{
     //         foreach($request->area as $key => $area){
     //             $cod_charges[$area] = $request->charge[$area];
     //         }
-//// >>>>>>> Stashed changes
-
 
     //         $uniqueID                           =  $this->generateUniqueID();
     //         $merchantUser                       = new User();
@@ -180,14 +178,11 @@ class MerchantRepository implements MerchantInterface{
     // }
  public function store($request)
 {
-    // 1. التحقق من مصدر الطلب عبر الـ Header
     $isMobileApp = $request->header('app') === 'mobile'; 
 
     try {
         DB::beginTransaction();
         $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
-
-        // 2. معالجة آمنة للمصفوفات (تمنع انهيار الويب أو الموبايل)
         $cod_charges = [];
         if ($request->has('area') && is_array($request->area)) {
             foreach ($request->area as $key => $area) {
@@ -196,8 +191,6 @@ class MerchantRepository implements MerchantInterface{
         }
 
         $uniqueID = $this->generateUniqueID();
-        
-        // --- إنشاء المستخدم ---
         $merchantUser = new User();
         $merchantUser->unique_id = $uniqueID;
         $merchantUser->company_id = settings()->id;

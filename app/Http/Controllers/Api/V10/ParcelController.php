@@ -317,4 +317,23 @@ public function deliveryWeight(Request $request)
     }
 
 
+public function deliveryWeight(Request $request)
+{
+    if ($request->category_id) {
+
+        $deliveryCharges = DeliveryCharge::companywise()
+            ->where('category_id', $request->category_id)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'deliveryCharges' => $deliveryCharges
+        ]);
+    }
+
+    return response()->json([
+        'success' => false,
+        'message' => 'category_id is required'
+    ], 422);
+}
 }

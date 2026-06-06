@@ -26,8 +26,8 @@ class ShopsRepository implements ShopsInterface{
                 $shop->name        = $request->name;
                 $shop->contact_no  = $request->contact_no;
                 $shop->address     = $request->address;
-                $shop->merchant_lat= $request->lat;
-                $shop->merchant_long= $request->long;
+                $shop->lat= $request->lat;
+                $shop->long= $request->long;
                 $shop->status      = $request->status;
                 $shop->save();
                 return true;
