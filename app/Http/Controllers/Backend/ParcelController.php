@@ -66,6 +66,25 @@ class ParcelController extends Controller
         return view('backend.parcel.index',compact('parcels','deliverymans','hubs','request'));
     }
 
+
+
+public function index1(Request $request)
+{
+    $parcels      = $this->repo->all();
+    $deliverymans = $this->deliveryman->all();
+    $hubs         = $this->hub->all();
+
+    return response()->json([
+        'success'      => true,
+        'parcels'      => $parcels,
+        'deliverymans' => $deliverymans,
+        'hubs'         => $hubs,
+    ]);
+}
+
+
+
+
     public function filter(Request $request)
     {
 
@@ -97,6 +116,21 @@ class ParcelController extends Controller
         return view('backend.parcel.create',compact('merchants','deliveryCategories','deliveryCharges','deliveryTypes','packagings'));
     }
 
+
+
+  public function create1()
+{
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'merchants'          => $this->merchant->all(),
+            'deliveryCategories' => $this->repo->deliveryCategories(),
+            'deliveryCharges'    => $this->repo->deliveryCharges(),
+            'deliveryTypes'      => $this->repo->deliveryTypes(),
+            'packagings'         => $this->repo->packaging(),
+        ]
+    ], 200);
+}
     /**
      * Store a newly created resource in storage.
      *
@@ -136,6 +170,75 @@ class ParcelController extends Controller
             return redirect()->back();
         }
     }
+
+
+  // new code
+
+public function store1(StoreRequest $request)
+{
+ $result = $this->repo->store($request);
+
+return response()->json($result);
+}
+
+
+
+public function store12(StoreRequest $request)
+{
+    $parcel_count = Parcel::companywise()->count();
+
+    if (!settings()->subscription) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Something went wrong!7777'
+        ], 400);
+    }
+
+    if (settings()->subscription->parcel_count <= $parcel_count) {
+        return response()->json([
+            'success' => false,
+            'message' => 'You have limited parcel manage. Please upgrade your package.'
+        ], 403);
+    }
+
+    // Wallet use checking
+    $merchant = Merchant::find($request->merchant_id);
+
+    if ($merchant && $merchant->wallet_use_activation == Status::ACTIVE) {
+        $chargeDetails = json_decode($request->chargeDetails);
+
+        if (
+            $chargeDetails &&
+            $chargeDetails->totalDeliveryChargeAmount > $merchant->wallet_balance
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This merchant has a low balance.'
+            ], 422);
+        }
+    }
+
+    // Store parcel
+    if ($this->repo->store($request)) {
+        return response()->json([
+            'success' => true,
+            'message' => __('parcel.added_msg')
+        ], 201);
+    }
+
+    return response()->json([
+        'success' => false,
+        'message' => __('parcel.error_msg')
+    ], 500);
+}
+
+
+  // end new code
+
+
+
+
+
 
 
     public function duplicateStore(StoreRequest $request)

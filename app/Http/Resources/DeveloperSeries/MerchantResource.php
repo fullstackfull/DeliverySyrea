@@ -25,6 +25,7 @@ class MerchantResource extends JsonResource
             'status' => $this->user?->status,
             'status_text' => $this->user?->status == 1 ? 'نشط' : 'معطل',
             'hub_id' => $this->user?->hub_id,
+            'wallet_balance' => $this->wallet_balance ?? 0, 
             'hub_name' => $this->whenLoaded('user', function () {
                 return $this->user?->hub?->name;
             }),

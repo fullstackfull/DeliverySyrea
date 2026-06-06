@@ -29,7 +29,9 @@ use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\DeveloperSeries\MerchantShopController;
 use App\Http\Controllers\DeveloperSeries\HubApiController;
 use App\Http\Controllers\DeveloperSeries\MarchantApiController;
-
+use App\Http\Controllers\DeveloperSeries\WalletApiController;
+use App\Http\Controllers\DeveloperSeries\ParcelApiController;
+use App\Http\Controllers\Backend\ParcelController as ParcelController1;
 
 /*DeveloperSeries
 |--------------------------------------------------------------------------
@@ -132,6 +134,8 @@ Route::prefix('v10')->group(function() {
             Route::get('parcel/index',                                  [ParcelController::class,'index']);
             Route::get('parcel/create',                                 [ParcelController::class,'create']);
             Route::post('parcel/store',                                 [ParcelController::class,'store']);
+            Route::post('parcel/delivery-category',                 [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
+
             Route::get('parcel/details/{id}',                           [ParcelController::class,'details']);
             Route::get('parcel/edit/{id}',                              [ParcelController::class,'edit']);
             Route::put('parcel/update/{id}',                            [ParcelController::class,'update']);
@@ -179,13 +183,7 @@ Route::prefix('v10')->group(function() {
             Route::get('/profile',                                        [company::class, 'me']);
             Route::post('/profile',                                       [company::class, 'update']);
             Route::post('/profile/password',                               [company::class, 'updatePassword']);
-            //merchentShops
-            Route::get('/merchant-shops/{merchant_id}',                    [MerchantShopController::class, 'index']);             // جلب فروع تاجر محدد
-            Route::post('/merchant-shops',                                 [MerchantShopController::class, 'store']);                          // إضافة فرع جديد
-            Route::put('/merchant-shops/{shop_id}',                        [MerchantShopController::class, 'update']);                // تحديث فرع
-            Route::delete('/merchant-shops/{shop_id}',                     [MerchantShopController::class, 'delete']);             // حذف فرع
-            Route::post('/merchant-shops/{shop_id}/set-default',           [MerchantShopController::class, 'defaultShop']); // تعيين كفرع افتراضي
-            
+          
             //2.Hub
             Route::get('/hubs',                                            [HubApiController::class, 'index']);             
             Route::post('/hubs',                                           [HubApiController::class, 'store']);             
@@ -201,7 +199,26 @@ Route::prefix('v10')->group(function() {
             Route::post('/merchant/{id}',                                   [MarchantApiController::class, 'update']);
             Route::delete('/merchant/{id}',                                [MarchantApiController::class, 'destroy']);
             Route::get('/merchant/{id}/change-status',                     [MarchantApiController::class, 'changeStatus']);
-        });
+
+            //4.Wallet
+            Route::get('/wallets',                                                [WalletApiController::class, 'requestIndex']);
+            Route::post('/wallet/recharge',                                       [WalletApiController::class, 'adminstore']);
+            Route::post('/wallet/approve/{id}',                                    [WalletApiController::class, 'approve']);
+            Route::post('/wallet/reject/{id}',                                     [WalletApiController::class, 'reject']);
+            Route::delete('/wallet/delete/{id}',                                  [WalletApiController::class, 'delete']);
+            
+            //5.parcel
+           // Route::get('parcel/index',                                          [ParcelApiController::class, 'index']);
+          //  Route::get('parcel/filter',                                          [ParcelApiController::class, 'filter']);
+           // Route::get('parcel/store',                                          [ParcelApiController::class, 'store']);
+
+        
+                  Route::get('new/parcel/index',                          [ParcelController1::class, 'index1'])->name('parcel.index');
+                        Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('parcel.create');
+                        Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('parcel.store');
+        
+        
+           });
         Route::post('deliveryman/parcel-location-update',            [DeliverymanController::class, 'parcelLocationUpdate']);
 
     });

@@ -58,122 +58,136 @@ class MerchantRepository implements MerchantInterface{
         return MerchantShops::where('merchant_id',$id)->get();
     }
     //Store merchant data
-    public function store($request) {
+    // public function store($request) {
 
-        try {
-
-            DB::beginTransaction();
+    //     try {
 
 
-        $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
-
-            $cod_charges = [];
-            foreach($request->area as $key => $area){
-                $cod_charges[$area] = $request->charge[$area];
-            }
+       //     DB::beginTransaction();
 
 
-            $uniqueID                           =  $this->generateUniqueID();
-            $merchantUser                       = new User();
-            $merchantUser->unique_id            = $uniqueID;
-            $merchantUser->company_id           = settings()->id;
-            $merchantUser->name                 = $request->name;
-            $merchantUser->mobile               = $request->mobile;
-            $merchantUser->email                = $request->email;
-            $merchantUser->password             = Hash::make($request->password);
-            $merchantUser->address              = $request->address;
-            $merchantUser->hub_id               = $request->hub;
-            $merchantUser->status               = $request->status;
-            $merchantUser->user_type            = UserType::MERCHANT;
+    //    $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
 
-            if(isset($request->image_id) && $request->image_id != null) {
-                $merchantUser->image_id = $this->merchant_image($merchantUser->image_id, $request->image_id);
-            }
-            $merchantUser->save();
+      //      $cod_charges = [];
+      //      foreach($request->area as $key => $area){
+         //       $cod_charges[$area] = $request->charge[$area];
+      //      }
+
+    //         DB::beginTransaction();
+    //         $cod_charges = [];
+    //         foreach($request->area as $key => $area){
+    //             $cod_charges[$area] = $request->charge[$area];
+    //         }
+//// >>>>>>> Stashed changes
 
 
+    //         $uniqueID                           =  $this->generateUniqueID();
+    //         $merchantUser                       = new User();
+    //         $merchantUser->unique_id            = $uniqueID;
+    //         $merchantUser->company_id           = settings()->id;
+    //         $merchantUser->name                 = $request->name;
+    //         $merchantUser->mobile               = $request->mobile;
+    //         $merchantUser->email                = $request->email;
+    //         $merchantUser->password             = Hash::make($request->password);
+    //         $merchantUser->address              = $request->address;
+    //         $merchantUser->hub_id               = $request->hub;
+    //         $merchantUser->status               = $request->status;
+    //         $merchantUser->user_type            = UserType::MERCHANT;
 
-            $merchant                       = new Merchant();
-            $merchant->company_id           = settings()->id;
-            $merchant->user_id              = $merchantUser->id;
-            $merchant->business_name        = $request->business_name;
-            // $merchant->merchant_unique_id   = $this->generateUniqueID();
-            $merchant->merchant_unique_id   = $uniqueID;
+    //         if(isset($request->image_id) && $request->image_id != null) {
+    //             $merchantUser->image_id = $this->merchant_image($merchantUser->image_id, $request->image_id);
+    //         }
+    //         $merchantUser->save();
 
-            if($request->opening_balance !==""){
-                $merchant->current_balance      = $request->opening_balance;
-                $merchant->opening_balance      = $request->opening_balance;
-            }
-            if($request->vat !==""){
-                $merchant->vat              = $request->vat;
-            }
-            $merchant->cod_charges          = $cod_charges;
-            $merchant->address              = $request->address;
 
-            if(isset($request->nid) && $request->nid != null) {
-                $merchant->nid_id = $this->merchaant_nid($merchant->nid_id, $request->nid);
-            }
 
-            if(isset($request->trade_license) &&$request->trade_license != null) {
-                $merchant->trade_license = $this->trade_license($merchant->trade_license, $request->trade_license);
-            }
+    //         $merchant                       = new Merchant();
+    //         $merchant->company_id           = settings()->id;
+    //         $merchant->user_id              = $merchantUser->id;
+    //         $merchant->business_name        = $request->business_name;
+    //         // $merchant->merchant_unique_id   = $this->generateUniqueID();
+    //         $merchant->merchant_unique_id   = $uniqueID;
 
-            if($request->payment_period):
-                $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
-            else:
-                $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
-            endif;
+    //         if($request->opening_balance !==""){
+    //             $merchant->current_balance      = $request->opening_balance;
+    //             $merchant->opening_balance      = $request->opening_balance;
+    //         }
+    //         if($request->vat !==""){
+    //             $merchant->vat              = $request->vat;
+    //         }
+    //         $merchant->cod_charges          = $cod_charges;
+    //         $merchant->address              = $request->address;
 
-            $merchant->return_charges         = $request->return_charges ? $request->return_charges :100;
-            $merchant->reference_name         = $request->reference_name;
-            $merchant->reference_phone        = $request->reference_phone;
-            $merchant->wallet_use_activation  = $request->wallet_use_activation;
-            $merchant->save();
-            $shop               = new MerchantShops();
-            $shop->merchant_id  = $merchant->id;
-            $shop->name         = $merchant->business_name;
-            $shop->contact_no   = $request->mobile;
-            $shop->address      = $request->address;
-            $shop->status       = $request->status;
-            $shop->default_shop = Status::ACTIVE;
-            $shop->save();
-            $deliveryCharges =  DeliveryCharge::companywise()->with('category')->orderBy('position')->get();
-            if(!blank($deliveryCharges)){
-                foreach ($deliveryCharges as $delivery){
-                    $deliveryCharge                      = new MerchantDeliveryCharge();
-                    $deliveryCharge->merchant_id         = $merchant->id;
-                    $deliveryCharge->company_id          = settings()->id;
-                    $deliveryCharge->delivery_charge_id  = $delivery->id;
-                    $deliveryCharge->weight              = $delivery->weight;
-                    $deliveryCharge->category_id         = $delivery->category_id;
-                    $deliveryCharge->same_day            = $delivery->same_day;
-                    $deliveryCharge->next_day            = $delivery->next_day;
-                    $deliveryCharge->sub_city            = $delivery->sub_city;
-                    $deliveryCharge->outside_city        = $delivery->outside_city;
-                    $deliveryCharge->status              = Status::ACTIVE;
-                    $deliveryCharge->save();
-                }
-            }
+    //         if(isset($request->nid) && $request->nid != null) {
+    //             $merchant->nid_id = $this->merchaant_nid($merchant->nid_id, $request->nid);
+    //         }
 
-            DB::commit();
-            if( $merchantUser && $merchant):
-                $data=[
-                    'merchant'      => $merchant,
-                    'merchant_user' => $merchantUser
-                ];
-                Mail::to($merchantUser->email)->send(new MerchantSignup($data));
-            endif;
-            return true;
-        }
-        catch (\Exception $e) {
-            DB::rollBack();
-            return false;
-        }
-    }
-        public function storeApi($request)
+    //         if(isset($request->trade_license) &&$request->trade_license != null) {
+    //             $merchant->trade_license = $this->trade_license($merchant->trade_license, $request->trade_license);
+    //         }
+
+    //         if($request->payment_period):
+    //             $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
+    //         else:
+    //             $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
+    //         endif;
+
+    //         $merchant->return_charges         = $request->return_charges ? $request->return_charges :100;
+    //         $merchant->reference_name         = $request->reference_name;
+    //         $merchant->reference_phone        = $request->reference_phone;
+    //         $merchant->wallet_use_activation  = $request->wallet_use_activation;
+    //         $merchant->save();
+    //         $shop               = new MerchantShops();
+    //         $shop->merchant_id  = $merchant->id;
+    //         $shop->name         = $merchant->business_name;
+    //         $shop->contact_no   = $request->mobile;
+    //         $shop->address      = $request->address;
+    //         $shop->status       = $request->status;
+    //         $shop->default_shop = Status::ACTIVE;
+    //         $shop->save();
+    //         $deliveryCharges =  DeliveryCharge::companywise()->with('category')->orderBy('position')->get();
+    //         if(!blank($deliveryCharges)){
+    //             foreach ($deliveryCharges as $delivery){
+    //                 $deliveryCharge                      = new MerchantDeliveryCharge();
+    //                 $deliveryCharge->merchant_id         = $merchant->id;
+    //                 $deliveryCharge->company_id          = settings()->id;
+    //                 $deliveryCharge->delivery_charge_id  = $delivery->id;
+    //                 $deliveryCharge->weight              = $delivery->weight;
+    //                 $deliveryCharge->category_id         = $delivery->category_id;
+    //                 $deliveryCharge->same_day            = $delivery->same_day;
+    //                 $deliveryCharge->next_day            = $delivery->next_day;
+    //                 $deliveryCharge->sub_city            = $delivery->sub_city;
+    //                 $deliveryCharge->outside_city        = $delivery->outside_city;
+    //                 $deliveryCharge->status              = Status::ACTIVE;
+    //                 $deliveryCharge->save();
+    //             }
+    //         }
+
+    //         DB::commit();
+    //         if( $merchantUser && $merchant):
+    //             $data=[
+    //                 'merchant'      => $merchant,
+    //                 'merchant_user' => $merchantUser
+    //             ];
+    //             Mail::to($merchantUser->email)->send(new MerchantSignup($data));
+    //         endif;
+    //         return true;
+    //     }
+    //     catch (\Exception $e) {
+    //         DB::rollBack();
+    //         return false;
+    //     }
+    // }
+ public function store($request)
 {
+    // 1. التحقق من مصدر الطلب عبر الـ Header
+    $isMobileApp = $request->header('app') === 'mobile'; 
+
     try {
         DB::beginTransaction();
+        $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
+
+        // 2. معالجة آمنة للمصفوفات (تمنع انهيار الويب أو الموبايل)
         $cod_charges = [];
         if ($request->has('area') && is_array($request->area)) {
             foreach ($request->area as $key => $area) {
@@ -182,7 +196,8 @@ class MerchantRepository implements MerchantInterface{
         }
 
         $uniqueID = $this->generateUniqueID();
-
+        
+        // --- إنشاء المستخدم ---
         $merchantUser = new User();
         $merchantUser->unique_id = $uniqueID;
         $merchantUser->company_id = settings()->id;
@@ -192,7 +207,7 @@ class MerchantRepository implements MerchantInterface{
         $merchantUser->password = Hash::make($request->password);
         $merchantUser->address = $request->address;
         $merchantUser->hub_id = $request->hub;
-        $merchantUser->status = $request->status;
+        $merchantUser->status = $request->status ?? 1;
         $merchantUser->user_type = UserType::MERCHANT;
 
         if ($request->filled('image_id')) {
@@ -205,31 +220,25 @@ class MerchantRepository implements MerchantInterface{
         $merchant->user_id = $merchantUser->id;
         $merchant->business_name = $request->business_name;
         $merchant->merchant_unique_id = $uniqueID;
-        $merchant->wallet_use_activation = $request->wallet_use_activation ?? 0;
-        if ($request->filled('opening_balance')) {
-            $merchant->current_balance = $request->opening_balance;
-            $merchant->opening_balance = $request->opening_balance;
-        }
-        if ($request->filled('vat')) {
-            $merchant->vat = $request->vat;
-        }
-
+        
+        $merchant->current_balance = $request->opening_balance ?? 0;
+        $merchant->opening_balance = $request->opening_balance ?? 0;
+        $merchant->vat = $request->vat ?? 0;
         $merchant->cod_charges = $cod_charges;
         $merchant->address = $request->address;
+        $merchant->payment_period = $request->payment_period ?? 0;
+        $merchant->return_charges = $request->return_charges ?? 100;
+        $merchant->reference_name = $request->reference_name;
+        $merchant->reference_phone = $request->reference_phone;
+        $merchant->wallet_use_activation = $request->wallet_use_activation ?? 0;
+        $merchant->wallet_balance = $request->wallet_balance ?? 0;
 
         if ($request->filled('nid')) {
             $merchant->nid_id = $this->merchaant_nid($merchant->nid_id, $request->nid);
         }
-
         if ($request->filled('trade_license')) {
             $merchant->trade_license = $this->trade_license($merchant->trade_license, $request->trade_license);
         }
-
-        $merchant->payment_period = $request->payment_period ?? 0;
-        $merchant->return_charges = $request->return_charges ?: 100;
-        $merchant->reference_name = $request->reference_name;
-        $merchant->reference_phone = $request->reference_phone;
-        $merchant->wallet_use_activation = $request->wallet_use_activation;
         $merchant->save();
 
         $shop = new MerchantShops();
@@ -237,9 +246,10 @@ class MerchantRepository implements MerchantInterface{
         $shop->name = $merchant->business_name;
         $shop->contact_no = $request->mobile;
         $shop->address = $request->address;
-        $shop->status = $request->status;
+        $shop->status = $request->status ?? 1;
         $shop->default_shop = Status::ACTIVE;
         $shop->save();
+
         $deliveryCharges = DeliveryCharge::companywise()->with('category')->orderBy('position')->get();
         if (!blank($deliveryCharges)) {
             foreach ($deliveryCharges as $delivery) {
@@ -257,33 +267,41 @@ class MerchantRepository implements MerchantInterface{
                 $deliveryCharge->save();
             }
         }
+
         DB::commit();
+
         try {
-            if ($merchantUser->email) {
-                $data = [
+            if (!blank($merchantUser->email)) {
+                Mail::to($merchantUser->email)->send(new MerchantSignup([
                     'merchant' => $merchant,
                     'merchant_user' => $merchantUser
-                ];
-                Mail::to($merchantUser->email)->send(new MerchantSignup($data));
+                ]));
             }
-        } catch (\Exception $mailException) {
-            \Log::error('Mail sending failed', [
-                'message' => $mailException->getMessage()
-            ]);
+        } catch (\Exception $e) {
+            \Log::error('Mail Failed', ['message' => $e->getMessage()]);
         }
-        return $merchant;
+
+       
+        if ($isMobileApp) {
+            return $merchant; 
+        }
+
+        return true; 
 
     } catch (\Exception $e) {
         DB::rollBack();
-        
         \Log::error('Merchant Store Error', [
+            'source' => $isMobileApp ? 'Mobile App' : 'Web',
             'message' => $e->getMessage(),
             'line' => $e->getLine(),
-            'file' => $e->getFile(),
-            'trace' => $e->getTraceAsString()
+            'file' => $e->getFile()
         ]);
         
-        return false;
+        if ($isMobileApp) {
+            return false; 
+        }
+        
+        throw $e; 
     }
 }
     //Sign up store merchant data
@@ -369,7 +387,6 @@ class MerchantRepository implements MerchantInterface{
        catch (\Exception $e) {
 
     DB::rollBack();
-//عدلت هون لاظهار الخطأ
     return response()->json([
         'error' => $e->getMessage(),
         'line'  => $e->getLine(),
@@ -417,81 +434,81 @@ class MerchantRepository implements MerchantInterface{
     }
 
     //update merchant data
-    public function update($id,$request) {
+    // public function update($id,$request) {
 
-        $merchant = Merchant::find($id);
+    //     $merchant = Merchant::find($id);
 
-        try {
-            DB::beginTransaction();
-            $cod_charges = [];
-            foreach($request->area as $key => $area){
-                $cod_charges[$area] = $request->charge[$area];
-            }
+    //     try {
+    //         DB::beginTransaction();
+    //         $cod_charges = [];
+    //         foreach($request->area as $key => $area){
+    //             $cod_charges[$area] = $request->charge[$area];
+    //         }
 
-            $merchantUser                       = User::find($merchant->user_id);
-            $merchantUser->name                 = $request->name;
-            $merchantUser->mobile               = $request->mobile;
-            $merchantUser->email                = $request->email;
-            if($request->password != null)
-                $merchantUser->password         = Hash::make($request->password);
-            $merchantUser->address              = $request->address;
-            $merchantUser->user_type            = UserType::MERCHANT;
-            $merchantUser->hub_id               = $request->hub;
-            $merchantUser->status               = $request->status;
+    //         $merchantUser                       = User::find($merchant->user_id);
+    //         $merchantUser->name                 = $request->name;
+    //         $merchantUser->mobile               = $request->mobile;
+    //         $merchantUser->email                = $request->email;
+    //         if($request->password != null)
+    //             $merchantUser->password         = Hash::make($request->password);
+    //         $merchantUser->address              = $request->address;
+    //         $merchantUser->user_type            = UserType::MERCHANT;
+    //         $merchantUser->hub_id               = $request->hub;
+    //         $merchantUser->status               = $request->status;
 
-            if($request->image_id != null) {
-                $merchantUser->image_id = $this->merchant_image($merchantUser->image_id, $request->image_id);
-            }
+    //         if($request->image_id != null) {
+    //             $merchantUser->image_id = $this->merchant_image($merchantUser->image_id, $request->image_id);
+    //         }
 
-            $merchantUser->save();
+    //         $merchantUser->save();
 
-            // Merchant row
-            $merchant->business_name        = $request->business_name;
-            if($request->opening_balance !==""){
-                $merchant->current_balance      = $request->opening_balance;
-                $merchant->opening_balance      = $request->opening_balance;
-            }
-            ;
-            if($request->vat !==""){
-            $merchant->vat                  = $request->vat;
-            }
-            $merchant->cod_charges          = $cod_charges;
-            $merchant->address              = $request->address;
+    //         // Merchant row
+    //         $merchant->business_name        = $request->business_name;
+    //         if($request->opening_balance !==""){
+    //             $merchant->current_balance      = $request->opening_balance;
+    //             $merchant->opening_balance      = $request->opening_balance;
+    //         }
+    //         ;
+    //         if($request->vat !==""){
+    //         $merchant->vat                  = $request->vat;
+    //         }
+    //         $merchant->cod_charges          = $cod_charges;
+    //         $merchant->address              = $request->address;
 
-            if(isset($request->nid) && $request->nid != null) {
-                $merchant->nid_id = $this->merchaant_nid($merchant->nid_id, $request->nid);
-            }
+    //         if(isset($request->nid) && $request->nid != null) {
+    //             $merchant->nid_id = $this->merchaant_nid($merchant->nid_id, $request->nid);
+    //         }
 
-            if(isset($request->trade_license) &&$request->trade_license != null) {
-                $merchant->trade_license = $this->trade_license($merchant->trade_license, $request->trade_license);
-            }
+    //         if(isset($request->trade_license) &&$request->trade_license != null) {
+    //             $merchant->trade_license = $this->trade_license($merchant->trade_license, $request->trade_license);
+    //         }
 
-            if($request->payment_period):
+    //         if($request->payment_period):
 
-                $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
-            else:
-                $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
-            endif;
+    //             $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
+    //         else:
+    //             $merchant->payment_period = $request->payment_period == 0? 0: $request->payment_period;
+    //         endif;
 
-            if($request->return_charges):
-                $merchant->return_charges            = $request->return_charges ;
-            endif;
-            if($request->reference_name):
-                $merchant->reference_name        = $request->reference_name ;
-            endif;
-            if($request->reference_phone):
-                $merchant->reference_phone       = $request->reference_phone;
-            endif;
-            $merchant->wallet_use_activation  = $request->wallet_use_activation;
-            $merchant->save();
-            DB::commit();
-            return true;
-        }
-        catch (\Exception $e) {
-            DB::rollBack();
-            return false;
-        }
-    }
+    //         if($request->return_charges):
+    //             $merchant->return_charges            = $request->return_charges ;
+    //         endif;
+    //         if($request->reference_name):
+    //             $merchant->reference_name        = $request->reference_name ;
+    //         endif;
+    //         if($request->reference_phone):
+    //             $merchant->reference_phone       = $request->reference_phone;
+    //         endif;
+    //         $merchant->wallet_use_activation  = $request->wallet_use_activation;
+    //         $merchant->save();
+    //         DB::commit();
+    //         return true;
+    //     }
+    //     catch (\Exception $e) {
+    //         DB::rollBack();
+    //         return false;
+    //     }
+    // }
 
     // for merchant image upload
     public function merchant_image($image_id = '', $image) {
@@ -586,18 +603,19 @@ class MerchantRepository implements MerchantInterface{
         }
     }
 
-    public function updateApi($id, $request)
+  public function update($id, $request)
 {
+    // 🔍 التحقق من الهيدر: هل الطلب قادم من التطبيق؟
+    $isMobile = $request->header('app') === 'mobile';
+
     $merchant = Merchant::find($id);
-    
     if (!$merchant) {
-        return false;
+        return $isMobile ? false : false;
     }
 
     try {
         DB::beginTransaction();
 
-        // ✅ معالجة cod_charges بشكل آمن
         $cod_charges = $merchant->cod_charges ?? [];
         if ($request->has('area') && is_array($request->area)) {
             $cod_charges = [];
@@ -606,12 +624,11 @@ class MerchantRepository implements MerchantInterface{
             }
         }
 
-        // ✅ تحديث بيانات المستخدم
+        // تحديث المستخدم
         $merchantUser = User::find($merchant->user_id);
-        
         if (!$merchantUser) {
             DB::rollBack();
-            return false;
+            return $isMobile ? false : false;
         }
 
         $merchantUser->name = $request->name;
@@ -623,24 +640,19 @@ class MerchantRepository implements MerchantInterface{
         }
         
         $merchantUser->address = $request->address;
-        $merchantUser->user_type = UserType::MERCHANT;
         $merchantUser->hub_id = $request->hub;
-        $merchantUser->status = $request->status;
+        $merchantUser->status = $request->status ?? $merchantUser->status;
 
         if ($request->filled('image_id')) {
             $merchantUser->image_id = $this->merchant_image($merchantUser->image_id, $request->image_id);
         }
-
         $merchantUser->save();
 
-        // ✅ تحديث بيانات التاجر
         $merchant->business_name = $request->business_name;
-        
         if ($request->filled('opening_balance')) {
             $merchant->current_balance = $request->opening_balance;
             $merchant->opening_balance = $request->opening_balance;
         }
-        
         if ($request->filled('vat')) {
             $merchant->vat = $request->vat;
         }
@@ -651,38 +663,41 @@ class MerchantRepository implements MerchantInterface{
         if ($request->filled('nid')) {
             $merchant->nid_id = $this->merchaant_nid($merchant->nid_id, $request->nid);
         }
-
         if ($request->filled('trade_license')) {
             $merchant->trade_license = $this->trade_license($merchant->trade_license, $request->trade_license);
         }
 
-        $merchant->payment_period = $request->payment_period ?? 0;
-        $merchant->return_charges = $request->return_charges ?: 100;
-        $merchant->reference_name = $request->reference_name;
-        $merchant->reference_phone = $request->reference_phone;
-        
-        // ✅ الحقول الجديدة
-        $merchant->wallet_use_activation = $request->wallet_use_activation ?? 0;
-        $merchant->wallet_balance = $request->wallet_balance ?? $merchant->wallet_balance ?? 0;
-        
+        $merchant->payment_period = $request->payment_period ?? $merchant->payment_period;
+        $merchant->return_charges = $request->return_charges ?? $merchant->return_charges;
+        $merchant->reference_name = $request->reference_name ?? $merchant->reference_name;
+        $merchant->reference_phone = $request->reference_phone ?? $merchant->reference_phone;
+        $merchant->wallet_use_activation = $request->wallet_use_activation ?? $merchant->wallet_use_activation;
+        $merchant->wallet_balance = $request->wallet_balance ?? $merchant->wallet_balance;
         $merchant->save();
-
         DB::commit();
-        
-        return $merchant;
+
+        if ($isMobile) {
+            return $merchant; 
+        }
+
+        return true; 
 
     } catch (\Exception $e) {
         DB::rollBack();
         
         \Log::error('Merchant Update Error', [
+            'source' => $isMobile ? 'Mobile App' : 'Web Dashboard',
             'merchant_id' => $id,
             'message' => $e->getMessage(),
             'line' => $e->getLine(),
-            'file' => $e->getFile(),
-            'trace' => $e->getTraceAsString()
+            'file' => $e->getFile()
         ]);
+
+        if ($isMobile) {
+            return false; 
+        }
         
-        return false;
+        throw $e; 
     }
 }
     // for unique id ganarate
@@ -780,6 +795,8 @@ class MerchantRepository implements MerchantInterface{
                 );
                 $merchant->opening_balance          = 0;
                 $merchant->vat                      = 0;
+                $merchant = Merchant::find($wallet->merchant_id);
+                $merchant->wallet_balance = ($merchant->wallet_balance + $wallet->amount);
                 $merchant->save();
 
                 $shop               = new MerchantShops();
