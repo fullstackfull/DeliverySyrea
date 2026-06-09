@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Http\Controllers\DeveloperSeries;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class ApiMyWalletController extends Controller
+{
+   public function show(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
+
+            // جلب المحفظتين مع تحميل آخر 10 حركات لكل محفظة
+            $user->load([
+                'rechargeWallet.transactions' => function ($query) {
+                    $query->latest()->take(10);
+                },
+                'returnWallet.transactions' => function ($query) {
+                    $query->latest()->take(10);
+                }
+            ]);
+
+            $rechargeWallet = $user->rechargeWallet;
+            $returnWallet = $user->returnWallet;
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Wallet details retrieved successfully',
+                'data' => [
+                    'user_id' => $user->id,
+                    'recharge_wallet' => [
+                        'id' => $rechargeWallet ? $rechargeWallet->id : null,
+                        'type' => 'recharge',
+                        'balance' => $rechargeWallet ? (float) $rechargeWallet->balance : 0.00,
+                        'currency' => $rechargeWallet ? $rechargeWallet->currency : 'USD',
+                        'status' => $rechargeWallet ? $rechargeWallet->status : 'active',
+                        'recent_transactions' => $rechargeWallet ? $rechargeWallet->transactions : []
+                    ],
+                    'return_wallet' => [
+                        'id' => $returnWallet ? $returnWallet->id : null,
+                        'type' => 'return',
+                        'balance' => $returnWallet ? (float) $returnWallet->balance : 0.00,
+                        'currency' => $returnWallet ? $returnWallet->currency : 'USD',
+                        'status' => $returnWallet ? $returnWallet->status : 'active',
+                        'recent_transactions' => $returnWallet ? $returnWallet->transactions : []
+                    ],
+                    'total_balance' => $user->getTotalBalance()
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while retrieving wallet details',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
+
+    /**
+     * عرض حركات محفظة معينة (مع Pagination)
+     */
+    public function transactions(Request $request, $type)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 401);
+            }
+
+            // التحقق من نوع المحفظة
+            if (!in_array($type, ['recharge', 'return'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid wallet type'
+                ], 422);
+            }
+
+            // جلب المحفظة المطلوبة
+            $wallet = $type === 'recharge' ? $user->rechargeWallet : $user->returnWallet;
+
+            if (!$wallet) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Wallet not found'
+                ], 404);
+            }
+
+            // جلب الحركات مع Pagination (20 حركة في كل صفحة)
+            $transactions = $wallet->transactions()
+                ->with('reference')
+                ->latest()
+                ->paginate(20);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Wallet transactions retrieved successfully',
+                'data' => [
+                    'wallet_type' => $type,
+                    'wallet_id' => $wallet->id,
+                    'current_balance' => (float) $wallet->balance,
+                    'currency' => $wallet->currency,
+                    'transactions' => $transactions
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while retrieving transactions',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
+}

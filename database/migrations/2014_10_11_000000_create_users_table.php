@@ -53,6 +53,16 @@ return new class extends Migration
     );
     $table->string('google_id')->unique()->nullable();
     $table->string('facebook_id')->unique()->nullable();
+    $table->enum('company_type', [
+    \App\Enums\CompanyType::SHIPPING,
+    \App\Enums\CompanyType::DELIVERY,
+])->nullable()->comment(
+    \App\Enums\CompanyType::SHIPPING . '=' . trans('companyType.' . \App\Enums\CompanyType::SHIPPING) . ', ' .
+    \App\Enums\CompanyType::DELIVERY . '=' . trans('companyType.' . \App\Enums\CompanyType::DELIVERY)
+);
+  $table->decimal('delivery_rate_per_km', 10, 2)
+                  ->nullable()
+                  ->default(1.50);
     $table->rememberToken();
     $table->timestamps();
 

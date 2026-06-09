@@ -43,7 +43,7 @@ class MerchantParcelRepository implements MerchantParcelInterface {
   
     public function deliverycompany()
     {
-        return User::where('user_type', UserType::ADMIN)->where('id','!=','6')->where('company_owner', BooleanStatus::YES)->orderByDesc('id')->get();
+        return User::where('user_type', UserType::ADMIN)->where('id','!=','6')->where('company_owner', BooleanStatus::YES)->where('status',1)->orderByDesc('id')->get(['id','name','company_type']);
        
     }
 
@@ -275,7 +275,7 @@ class MerchantParcelRepository implements MerchantParcelInterface {
             }
           
             $parcel->tracking_id             = $this->RandomTrackingID();
-            
+            $parcel->cod_amount2 = $request->cod_amount2 ?? 0;
             $parcel->save();
 
             try {
@@ -307,6 +307,7 @@ class MerchantParcelRepository implements MerchantParcelInterface {
             return false;
         }
     }
+     
 
     public function duplicateStore($request,$merchant_id) {
         try {

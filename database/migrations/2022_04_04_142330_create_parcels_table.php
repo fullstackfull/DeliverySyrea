@@ -34,6 +34,9 @@ return new class extends Migration
             $table->bigInteger('weight')->default(0)->nullable();
             $table->unsignedTinyInteger('delivery_type_id')->nullable();
             // $table->unsignedTinyInteger('status')->nullable();
+            $table->decimal('cod_amount2', 10, 2)->default(0);
+             $table->boolean('is_amount_collected')
+                  ->default(0);
             $table->bigInteger('packaging_id')->nullable();
             $table->unsignedBigInteger('first_hub_id')->nullable();//first hub id from hub
             $table->foreignId('hub_id')->nullable()->constrained('hubs')->onUpdate('cascade')->onDelete('cascade');//hub id from hub

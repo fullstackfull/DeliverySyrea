@@ -35,9 +35,9 @@ class DeliveryManRequest extends FormRequest
             $mobile   = ['required', 'numeric','digits_between:11,14', Rule::unique("users", "mobile")->ignore($userID)];
             $password = ['nullable'];
         } else {
-            $email    = ['required', 'email', 'string', 'unique:users,email'];
+            $email    = ['nullable', 'email', 'string', 'unique:users,email'];
             $mobile   = ['required', 'numeric','digits_between:11,14', 'unique:users,mobile'];
-            $password = ['required', 'min:6'];
+            $password = ['nullable', 'min:6'];
         }
 
         return [

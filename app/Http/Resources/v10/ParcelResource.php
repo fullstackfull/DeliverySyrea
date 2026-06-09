@@ -44,6 +44,11 @@ class ParcelResource extends JsonResource
             'updated_at'            => $this->updated_at->format('d M Y, h:i A'),
             'parcel_date'           => dateFormat($this->created_at) ,
             'parcel_time'           => date('h:i a', strtotime($this->created_at)) ,
+            "marchant_long"       => $this->pickup_long,
+            "marchant_lat"       => $this->pickup_lat,
+            "customer_lat"       => $this->customer_lat,
+            "customer_long"       => $this->customer_long,
+
         ];
     }
 

@@ -61,4 +61,6 @@ interface ParcelInterface {
     public function filterPrint($request);
     public function parcelSearchs($request);
     public function parcelMultiplePrintLabel($request);
+    
+  
 }

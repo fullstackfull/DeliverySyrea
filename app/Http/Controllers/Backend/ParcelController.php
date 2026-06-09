@@ -113,6 +113,7 @@ public function index1(Request $request)
         $deliveryCharges    = $this->repo->deliveryCharges();
         $packagings         = $this->repo->packaging();
         $deliveryTypes      = $this->repo->deliveryTypes(); 
+ 
         return view('backend.parcel.create',compact('merchants','deliveryCategories','deliveryCharges','deliveryTypes','packagings'));
     }
 
@@ -176,15 +177,40 @@ public function index1(Request $request)
 
 public function store1(StoreRequest $request)
 {
- $result = $this->repo->store($request);
+    try {
+        $result = $this->repo->store($request);
 
-return response()->json($result);
+        // Check if the operation was successful
+        if ($result) {
+            return response()->json([
+                'success' => true,
+                'delivery_types' => $deliveryTypes,
+                'categories'     => $categories,
+                'packaging'      => $packaging,
+                'message' => 'Item added successfully',
+                'data'    => $result
+            ], 201);
+        }
+
+        // If the addition failed
+        return response()->json([
+            'success' => false,
+            'message' => 'An error occurred while adding, please try again'
+        ], 500);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'A server error occurred',
+            'error'   => config('app.debug') ? $e->getMessage() : null
+        ], 500);
+    }
 }
 
 
 
-public function store12(StoreRequest $request)
-{
+   public function store12(StoreRequest $request)
+  {
     $parcel_count = Parcel::companywise()->count();
 
     if (!settings()->subscription) {
@@ -230,17 +256,10 @@ public function store12(StoreRequest $request)
         'success' => false,
         'message' => __('parcel.error_msg')
     ], 500);
-}
+   }
 
 
   // end new code
-
-
-
-
-
-
-
     public function duplicateStore(StoreRequest $request)
     {
 
@@ -305,8 +324,6 @@ public function store12(StoreRequest $request)
         return view('backend.parcel.details',compact('parcel','parcelevents'));
     }
 
-
-
     /**
      * Show the form for editing the specified resource.
      *
@@ -353,7 +370,12 @@ public function store12(StoreRequest $request)
             return redirect()->back();
         }
     }
+   public function update1(StoreRequest $request, $id)
+    {
+        $result=$this->repo->update($id, $request);
+        return response()->json($result);
 
+    }
     /**
      * Remove the specified resource from storage.
      *

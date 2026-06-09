@@ -26,7 +26,7 @@ class StoreRequest extends FormRequest
         
         return [
             'merchant_id'       => ['required','numeric'],
-            'category_id'       => ['required','numeric'],
+            'category_id'       => ['nullable','numeric'],
             'delivery_type_id'  => ['required','numeric'],
             'customer_name'     => ['required','string','max:191'],
             'customer_address'  => ['required','string','max:191'],

@@ -33,6 +33,7 @@ use App\Http\Controllers\DeveloperSeries\WalletApiController;
 use App\Http\Controllers\DeveloperSeries\ParcelApiController;
 use App\Http\Controllers\Backend\ParcelController as ParcelController1;
 use App\Http\Controllers\DeveloperSeries\DeliveryManApiController;
+use App\Http\Controllers\DeveloperSeries\ApiMyWalletController;
 
 /*DeveloperSeries
 |--------------------------------------------------------------------------
@@ -136,8 +137,8 @@ Route::prefix('v10')->group(function() {
          Route::post('parcel/delivery-category',                        [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
             Route::get('parcel/create',                                 [ParcelController::class,'create']);
             Route::post('parcel/store',                                 [ParcelController::class,'store']);
+             Route::post('parcel/calculateDelivery',                                [ParcelController::class,'calculateDelivery']);
             Route::post('parcel/delivery-category',                 [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
-
             Route::get('parcel/details/{id}',                           [ParcelController::class,'details']);
             Route::get('parcel/edit/{id}',                              [ParcelController::class,'edit']);
             Route::put('parcel/update/{id}',                            [ParcelController::class,'update']);
@@ -185,7 +186,8 @@ Route::prefix('v10')->group(function() {
             Route::get('/profileMar',                                        [company::class, 'me']);
             Route::post('/profileMar',                                       [company::class, 'update']);
             Route::post('/profile/passwordMar',                               [company::class, 'updatePassword']);
-          
+            Route::post('/refreshTokenMar',                                   [company::class, 'refreshToken']);
+
             //2.Hub
             Route::get('/hubsMar',                                            [HubApiController::class, 'index']);             
             Route::post('/hubsMar',                                           [HubApiController::class, 'store']);             
@@ -215,20 +217,22 @@ Route::prefix('v10')->group(function() {
                         Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('parcel.create');
                         Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('parcel.store');
         
-        
-           });
-            Route::get('parcel/index',                                          [ParcelApiController::class, 'index']);
-            Route::get('parcel/filter',                                          [ParcelApiController::class, 'filter']);
-            Route::get('parcel/store',                                          [ParcelApiController::class, 'store']);
-            
-            //6.DelivaryMan
+        //6.DelivaryMan
             Route::get('deliverymanMar',                                            [DeliverymanApiController::class, 'index']);
             Route::get('deliverymanMar/filter',                                     [DeliverymanApiController::class, 'filter']);
             Route::post('deliverymanMar',                                           [DeliverymanApiController::class, 'store']);
             Route::get('deliverymanMar/{id}',                                       [DeliverymanApiController::class, 'show']);
             Route::post('deliverymanMar/{id}',                                       [DeliverymanApiController::class, 'update']);
             Route::delete('deliverymanMar/{id}',                                    [DeliverymanApiController::class, 'destroy']);
-        });
+       //MyWallet
+         Route::get('/wallet', [ApiMyWalletController::class, 'show']);
+         Route::get('/wallet/{type}/transactions', [ApiMyWalletController::class, 'transactions']);
+       
+       //
+            });
+           });
+            
+            
         Route::post('deliveryman/parcel-location-update',            [DeliverymanController::class, 'parcelLocationUpdate']);
 
     });

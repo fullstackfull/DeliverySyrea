@@ -40,8 +40,9 @@ class User extends Authenticatable
         'image_id',
         'facebook_id',
         'google_id',
-        'user_type'
-
+        'user_type',
+        'company_type',
+        'delivery_rate_per_km'
     ];
 
 
@@ -160,6 +161,62 @@ class User extends Authenticatable
     public function tenantDetails(){
         return $this->belongsTo(Tenant::class,'company_id','company_id')->with('domains');
     }
+/**
+ * العلاقة مع المحافظ (الشحن والمرتجع)
+ */
+public function wallets()
+{
+    return $this->hasMany(MyWallet::class);
+}
 
+/**
+ * العلاقة مع حركات المحافظ
+ */
+public function walletTransactions()
+{
+    return $this->hasMany(WalletTransaction::class);
+}
+
+/**
+ * جلب محفظة الشحن فقط
+ */
+public function rechargeWallet()
+{
+    return $this->hasOne(MyWallet::class)->where('type', 'recharge');
+}
+
+/**
+ * جلب محفظة المرتجع فقط
+ */
+public function returnWallet()
+{
+    return $this->hasOne(MyWallet::class)->where('type', 'return');
+}
+
+/**
+ * دالة مساعدة لجلب رصيد محفظة الشحن
+ */
+public function getRechargeBalance(): float
+{
+    $wallet = $this->rechargeWallet()->first();
+    return $wallet ? (float) $wallet->balance : 0.00;
+}
+
+/**
+ * دالة مساعدة لجلب رصيد محفظة المرتجع
+ */
+public function getReturnBalance(): float
+{
+    $wallet = $this->returnWallet()->first();
+    return $wallet ? (float) $wallet->balance : 0.00;
+}
+
+/**
+ * دالة مساعدة لجلب إجمالي الرصيد (الشحن + المرتجع)
+ */
+public function getTotalBalance(): float
+{
+    return $this->getRechargeBalance() + $this->getReturnBalance();
+}
 
 }

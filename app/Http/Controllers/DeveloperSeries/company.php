@@ -22,8 +22,8 @@ class company extends Controller
     {
         $this->repo = $repo;
     }
- public function login(Request $request)
- {
+    public function login(Request $request)
+    {
     
     $request->validate([
         'email' => 'required|string',
@@ -102,10 +102,10 @@ class company extends Controller
        null, 
        $tenantDomain ?? null
        ))->response()->setStatusCode(200);
- }
+    }
 
- public function logout(Request $request)
- {
+    public function logout(Request $request)
+    {
     try {
         $user = $request->user();
         
@@ -133,9 +133,9 @@ class company extends Controller
             'error' => config('app.debug') ? $e->getMessage() : null
         ], 500);
     }
- }
+    }
 
- public function me(Request $request)
+    public function me(Request $request)
     {
         try {
             $user = $this->repo->get($request->user()->id);
@@ -162,7 +162,7 @@ class company extends Controller
         }
     }
 
-public function update(UpdateRequest $request)
+    public function update(UpdateRequest $request)
     {
         try {
             $user = $request->user();
@@ -201,7 +201,7 @@ public function update(UpdateRequest $request)
                 'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
-}
+    }
 
  public function updatePassword(UpdatePasswordRequest $request)
     {
@@ -232,6 +232,51 @@ public function update(UpdateRequest $request)
             return response()->json([
                 'success' => false,
                 'message' => 'حدث خطأ في تحديث كلمة المرور',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
+        public function refreshToken(Request $request)
+    {
+        try {
+            $user = $request->user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized, please login first'
+                ], 401);
+            }
+            $currentToken = $user->currentAccessToken();
+            $deviceName = $currentToken ? $currentToken->name : ($request->input('device_name') ?? 'mobile-app');
+            if ($currentToken) {
+                $currentToken->delete();
+            }
+            $newToken = $user->createToken($deviceName)->plainTextToken;
+            if ($request->filled('device_token')) {
+                $user->update([
+                    'fcm_token' => $request->device_token
+                ]);
+            }
+
+            $user->update([
+                'last_login_at' => now()
+            ]);
+            $user->loadMissing(['company', 'tenantDetails.domains']);
+            $tenantDomain = null;
+            if ($user->tenantDetails && isset($user->tenantDetails->domains[0])) {
+                $tenantDomain = $user->tenantDetails->domains[0]->domain;
+            }
+            return (new LoginResource(
+                $user, 
+                $newToken, 
+                null, 
+                $tenantDomain
+            ))->response()->setStatusCode(200);
+
+          } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while refreshing the token',
                 'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }

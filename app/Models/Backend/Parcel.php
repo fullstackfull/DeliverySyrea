@@ -24,8 +24,8 @@ class Parcel extends Model
     protected $fillable = [
         'merchant_id', 'merchant_shop_id', 'pickup_address', 'pickup_phone', 'customer_name', 'customer_phone',
         'customer_address', 'invoice_no', 'category_id', 'weight', 'delivery_type_id', 'pickup_date', 'delivery_date', 'packaging_id','cash_collection','first_hub_id','hub_id',
-        'selling_price','liquid_fragile_amount','packaging_amount','delivery_charge','cod_charge','cod_amount',
-        'vat','vat_amount','total_delivery_amount','current_payable','note','tracking_id','status','created_at','updated_at','pickup_lat','pickup_long','customer_lat','customer_long'
+        'selling_price','liquid_fragile_amount','packaging_amount','delivery_charge','cod_charge','cod_amount','cod_amount2',
+        'vat','vat_amount','total_delivery_amount','current_payable','note','tracking_id','status','created_at','updated_at','pickup_lat','pickup_long','customer_lat','customer_long','is_amount_collected'
     ];
 
     protected $table = 'parcels';
@@ -157,7 +157,9 @@ class Parcel extends Model
         }elseif($this->status == ParcelStatus::RECEIVED_BY_PICKUP_MAN){
             $status = '<span class="badge badge-pill badge-success">'.trans("parcelStatus." . $this->status).'</span>';
         }elseif($this->status == ParcelStatus::TRANSFER_TO_HUB){
-            $status = '<span class="badge badge-pill badge-info">'.trans("parcelStatus." . $this->status).'</span>'.'<br><span class="badge badge-pill badge-danger mt-1">'.$this->hub->name.' To '.$this->transferhub->name.'</span>';
+            //$status = '<span class="badge badge-pill badge-info">'.trans("parcelStatus." . $this->status).'</span>'.'<br><span class="badge badge-pill badge-danger mt-1">'.$this->hub->name.' To '.$this->transferhub->name.'</span>';
+            //new code
+             $status = '<span class="badge badge-pill badge-info">'.trans("parcelStatus." . $this->status).'</span>';
         }elseif($this->status == ParcelStatus::RECEIVED_BY_HUB){
             $status = '<span class="badge badge-pill badge-info">'.trans("parcelStatus." . $this->status).'</span>';
         }
@@ -287,3 +289,4 @@ class Parcel extends Model
         return $query->where('company_id',settings()->id);
     }
 }
+
