@@ -73,6 +73,12 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
             Route::get('/admin/subscription/history',  [PlanController::class, 'subscriptionHistory'])->name('admin.subscription.history');
             
 
+
+
+
+
+                        Route::post('merchant/charge/{id}',          [MerchantController::class, 'charge'])->name('merchant.wallet.charge');
+
                         Route::get('merchant/index',          [MerchantController::class, 'index'])->name('merchant.index');
                         Route::get('merchant/create',         [MerchantController::class, 'create'])->name('merchant.create');
                         Route::post('merchant/store',         [MerchantController::class, 'store'])->name('merchant.store');

@@ -14,7 +14,13 @@ use App\Repositories\Invoice\InvoiceInterface;
 use App\Repositories\Merchant\MerchantInterface;
 use Illuminate\Support\Facades\Mail;
 use Brian2694\Toastr\Facades\Toastr;
- 
+
+
+
+use App\Http\Requests\Backend\WalletChargeRequest;
+use App\Repositories\Backend\WalletChargeRepository;
+
+
 class MerchantController extends Controller
 {
   
@@ -24,6 +30,34 @@ class MerchantController extends Controller
         $this->repo        = $repo;
         $this->invoiceRepo = $invoiceRepo;
     }
+
+
+
+
+
+public function charge(WalletChargeRequest $request, int $id)
+{
+    $repo1   = new WalletChargeRepository();
+    $result = $repo1->charge(
+        merchantId:      $id,
+        amount:          (float) $request->amount,
+        transactionType: $request->transaction_type,
+        note:            $request->note
+    );
+ 
+    if ($result) {
+        Toastr::success('تم شحن المحفظة بنجاح', __('message.success'));
+    } else {
+        Toastr::error('فشل شحن المحفظة، تحقق من الرصيد أو البيانات', __('message.error'));
+    }
+ 
+    return redirect()->route('merchant.index');
+}
+
+
+
+
+
 
     public function index()
     {
