@@ -137,6 +137,21 @@
 
                             </div>
 
+
+
+                            <div class="col-12 col-md-3">
+    <div class="form-group">
+        <label for="company_type">نوع الشركة</label> <span class="text-danger">*</span>
+        <select class="form-control @error('company_type') is-invalid @enderror" name="company_type" id="company_type" required>
+            <option value="" disabled>اختر نوع الشركة</option>
+            <option value="{{ \App\Enums\CompanyType::SHIPPING }}" {{ old('company_type', $company->company_type) == \App\Enums\CompanyType::SHIPPING ? 'selected' : '' }}>Shipping</option>
+            <option value="{{ \App\Enums\CompanyType::DELIVERY }}" {{ old('company_type', $company->company_type) == \App\Enums\CompanyType::DELIVERY ? 'selected' : '' }}>Delivery</option>
+        </select>
+        @error('company_type')
+            <small class="text-danger mt-2">{{ $message }}</small>
+        @enderror
+    </div>
+</div>
                             <h4>{{ __('levels.user') }} {{ __('levels.information') }}</h4>
                             <div class="row">
                                 <div class="col-12 col-md-6">

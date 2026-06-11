@@ -30,7 +30,6 @@
                             <input id="Psearch" class="form-control parcelSearch d-lg-block" type="text" placeholder="Search..">
                         </div>
                     </div>
-                    {{-- تعديل شرط زر الإضافة: يظهر للصلاحية المعتادة أو للمستخدم رقم 6 --}}
                     @if( hasPermission('merchant_create') == true || (auth()->check() && auth()->user()->user_type == 6) )
                     <div class="col-2">
                         <a href="{{route('merchant.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="top" title="{{ __('levels.add') }}"><i class="fa fa-plus"></i></a>
@@ -54,7 +53,6 @@
                                     <th>{{ __('levels.status') }}</th>
                                     <th>{{ __('levels.wallet_activation') }}</th>
                                     <th>{{ __('levels.current_balance') }}</th>
-                                    {{-- تعديل شرط ظهور عنوان العمليات في الجدول --}}
                                     @if(
                                         hasPermission('merchant_view') == true ||
                                         hasPermission('merchant_update') == true ||
@@ -91,9 +89,21 @@
                                     <td>
                                         {!! $merchant->WalletStatus !!} 
                                     </td>
-                                    <td>{{settings()->currency}}{{$merchant->current_balance}}</td>
-                                    {{-- تعديل شرط ظهور عمود العمليات داخل الحلقة --}}
-                                    @if(
+<td>
+    @if( auth()->check() && auth()->user()->user_type == 6 )
+        @php
+            $wallet = \App\Models\MyWallet::where('user_id', $merchant->user_id)
+                        ->where('type', 'recharge')
+                        ->first();
+        @endphp
+        <small class="text-success font-weight-bold">
+            <i class="fa fa-wallet"></i> 
+            {{ settings()->currency }}{{ $wallet->balance ?? '0.00' }}
+        </small>
+    @else
+        {{settings()->currency}}{{$merchant->current_balance}}
+    @endif
+</td>                                    @if(
                                         hasPermission('merchant_view') == true ||
                                         hasPermission('merchant_update') == true ||
                                         hasPermission('merchant_delete') == true ||
@@ -105,17 +115,14 @@
                                                 <div class="dropdown-menu">
                                                     <a href="{{route('merchant.invoice.generate',$merchant->id)}}" class="dropdown-item"><i class="fa fa-file" aria-hidden="true"></i> Invoice Generate</a>
                                                     
-                                                    {{-- تعديل زر العرض --}}
                                                     @if( hasPermission('merchant_view') == true || (auth()->check() && auth()->user()->user_type == 6) )
                                                         <a href="{{route('merchant.view',$merchant->id)}}" class="dropdown-item"><i class="fa fa-eye" aria-hidden="true"></i> {{ __('levels.view') }}</a>
                                                     @endif
                                                  
-                                                    {{-- تعديل زر التعديل --}}
                                                     @if( hasPermission('merchant_update') == true || (auth()->check() && auth()->user()->user_type == 6) )
                                                         <a href="{{route('merchant.edit',$merchant->id)}}" class="dropdown-item"><i class="fas fa-edit" aria-hidden="true"></i> {{ __('levels.edit') }}</a>
                                                     @endif
 
-                                                    {{-- تعديل زر الحذف --}}
                                                     @if( hasPermission('merchant_delete') == true || (auth()->check() && auth()->user()->user_type == 6) )
                                                         <form id="delete" value="Test" action="{{route('merchant.delete',$merchant->id)}}" method="POST" data-title="{{ __('delete.merchant') }}">
                                                             @method('DELETE')
@@ -123,6 +130,18 @@
                                                             <input type="hidden" name="" value="Merchant" id="deleteTitle">
                                                             <button type="submit" class="dropdown-item"><i class="fa fa-trash" aria-hidden="true"></i> {{ __('levels.delete') }}</button>
                                                         </form>
+                                                    @endif
+
+                                                    {{-- زر شحن المحفظة يظهر فقط لـ user_type == 6 --}}
+                                                    @if( auth()->check() && auth()->user()->user_type == 6 )
+                                                        <a href="#"
+                                                           class="dropdown-item wallet-charge-btn"
+                                                           data-merchant-id="{{ $merchant->id }}"
+                                                           data-merchant-name="{{ $merchant->user->name }}"
+                                                           data-toggle="modal"
+                                                           data-target="#walletChargeModal">
+                                                            <i class="fa fa-wallet" aria-hidden="true"></i> شحن المحفظة
+                                                        </a>
                                                     @endif
                                                 </div>
                                             </div>
@@ -148,9 +167,125 @@
                 </div>
             </div>
         </div>
-        </div>
+    </div>
 </div>
+
+{{-- ============================================================ --}}
+{{-- Modal شحن المحفظة — يظهر فقط لـ user_type == 6            --}}
+{{-- ============================================================ --}}
+@if( auth()->check() && auth()->user()->user_type == 6 )
+<div class="modal fade" id="walletChargeModal" tabindex="-1" role="dialog" aria-labelledby="walletChargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="walletChargeModalLabel">
+                    <i class="fa fa-wallet mr-2"></i> شحن المحفظة
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+          <form id="walletChargeForm" action="" method="POST">
+
+                @csrf
+                <input type="hidden" name="merchant_id" id="walletMerchantId">
+
+                <div class="modal-body">
+
+                    {{-- اسم الميرشنت (للعرض فقط) --}}
+                    <div class="form-group">
+                        <label class="font-weight-bold">الماتجر / التاجر</label>
+                        <p id="walletMerchantName" class="form-control-plaintext text-primary font-weight-bold"></p>
+                    </div>
+
+                    {{-- المبلغ --}}
+                    <div class="form-group">
+                        <label for="walletAmount" class="font-weight-bold">
+                            المبلغ <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">{{ settings()->currency }}</span>
+                            </div>
+                            <input
+                                type="number"
+                                name="amount"
+                                id="walletAmount"
+                                class="form-control"
+                                placeholder="0.00"
+                                min="0.01"
+                                step="0.01"
+                                required>
+                        </div>
+                        <small class="form-text text-muted">أدخل المبلغ المراد إضافته إلى المحفظة.</small>
+                    </div>
+
+                    {{-- نوع العملية --}}
+                    <div class="form-group">
+                        <label for="walletTransactionType" class="font-weight-bold">نوع العملية</label>
+                        <select name="transaction_type" id="walletTransactionType" class="form-control">
+                            <option value="credit">إضافة رصيد (Credit)</option>
+                            <option value="debit">خصم رصيد (Debit)</option>
+                        </select>
+                    </div>
+
+                    {{-- ملاحظة --}}
+                    <div class="form-group">
+                        <label for="walletNote" class="font-weight-bold">ملاحظة</label>
+                        <textarea
+                            name="note"
+                            id="walletNote"
+                            class="form-control"
+                            rows="3"
+                            placeholder="سبب الشحن أو أي تفاصيل إضافية..."></textarea>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fa fa-times mr-1"></i> إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa fa-check mr-1"></i> تأكيد الشحن
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+@endif
+{{-- ============================================================ --}}
+
 @endsection()
+
 @push('scripts')
 <script src="{{ static_asset('backend/js/parcel/parcel-search.js') }}"></script>
+
+@if( auth()->check() && auth()->user()->user_type == 6 )
+<script>
+    
+    // عند النقر على أي زر "شحن المحفظة"، نمرر بيانات الميرشنت للـ modal
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.wallet-charge-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var merchantId   = this.getAttribute('data-merchant-id');
+                var merchantName = this.getAttribute('data-merchant-name');
+
+                document.getElementById('walletMerchantId').value = merchantId;
+             
+                document.getElementById('walletMerchantName').textContent = merchantName;
+document.getElementById('walletChargeForm').action = '/merchant/charge/' + merchantId;
+                // إعادة تصفير الحقول في كل مرة
+                document.getElementById('walletAmount').value           = '';
+                document.getElementById('walletTransactionType').value  = 'credit';
+                document.getElementById('walletNote').value             = '';
+            });
+        });
+    });
+</script>
+@endif
 @endpush

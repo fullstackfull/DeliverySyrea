@@ -214,6 +214,7 @@ class CompanyRepository implements CompanyInterface
                 $user                   = new User();
                 $user->company_owner    = BooleanStatus::YES;
                 $user->company_id       = $company_id;
+                $user->company_type      =  $request->company_type;
                 $user->name             = $request->name;
                 $user->email            = $request->email;
                 $user->password         = Hash::make($request->password);
@@ -289,6 +290,7 @@ class CompanyRepository implements CompanyInterface
 
                 $user->company_owner    = BooleanStatus::YES;
                 $user->company_id       = $company_id;
+                $user->company_type      =  $request->company_type;
                 $user->name             = $request->name;
                 $user->email            = $request->email;
                 if (!empty($request->password)) :

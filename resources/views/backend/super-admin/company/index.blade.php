@@ -41,12 +41,14 @@
                                     <th>{{ __('levels.id') }}</th>
                                     <th>{{ __('levels.logo') }}</th>  
                                     <th>{{ __('levels.name') }}</th>  
+                                            <th> type</th>
                                     <th>{{ __('levels.domain') }}</th>  
                                     <th>{{ __('levels.user_details') }}</th>  
                                     <th>{{ __('levels.plan') }}</th>  
                                     <th>{{ __('permissions.permissions') }} {{ __('levels.modules') }}</th> 
                                     <th>{{ __('levels.subscription') }} </th> 
                                     <th>{{ __('levels.status') }}</th>
+                            
                                     @if( 
                                         hasPermission('company_update')    == true    ||
                                         hasPermission('company_delete')    == true
@@ -62,6 +64,17 @@
                                     <td>{{$i++}}</td>
                                     <td> <img src="{{$company->company->LogoImage}}" alt="user" class="rounded" width="40" height="40"></td>
                                     <td>{{@$company->company->name}}</td> 
+                                   
+                                   <td>
+    @if($company->company_type == \App\Enums\CompanyType::SHIPPING)
+        <label class="badge badge-info">Shipping</label>
+    @elseif($company->company_type == \App\Enums\CompanyType::DELIVERY)
+        <label class="badge badge-warning">Delivery</label>
+    @else
+        <label class="badge badge-secondary">—</label>
+    @endif
+</td>
+                                   
                                     <td> 
                                         @if(!empty($company->tenantDetails) && isset($company->tenantDetails->domains) )
                                              @foreach ($company->tenantDetails->domains as $domain)
@@ -110,6 +123,9 @@
                                         hasPermission('company_delete') == true
                                     )
                                         <td>
+
+
+                                        
                                             <div class="row">
                                                 <button tabindex="-1" data-toggle="dropdown" type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split"><span class="sr-only">Toggle Dropdown</span></button>
                                                 <div class="dropdown-menu">
