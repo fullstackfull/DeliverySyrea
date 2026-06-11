@@ -29,19 +29,15 @@ class WalletTransaction extends Model
         'balance_after' => 'decimal:2',
     ];
 
-    // العلاقة مع المحفظة
     public function MyWallet(): BelongsTo
     {
         return $this->belongsTo(MyWallet::class);
     }
 
-    // العلاقة مع المستخدم
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
-
-    // العلاقة متعددة الأشكال (مع الطلبات أو أي جدول آخر)
     public function reference(): MorphTo
     {
         return $this->morphTo();

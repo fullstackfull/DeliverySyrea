@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\WalletTransaction;
 use Illuminate\Http\JsonResponse;
+use App\Models\Backend\Parcel;
 class ApiMyWalletController extends Controller
 {
    public function show(Request $request)
@@ -127,7 +128,7 @@ class ApiMyWalletController extends Controller
         }
 
         $transactions = WalletTransaction::where('user_id', $user->id)
-            ->with(['myWallet', 'reference'])
+            ->with('myWallet')
             ->latest()
             ->get();
 

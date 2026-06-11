@@ -117,6 +117,10 @@ class DeliverymanController extends Controller
         }
     }
     public function parcelStatusUpdate(Request $request){
+    $parcel = \App\Models\Backend\Parcel::find($request->parcel_id);
+    if ($parcel && $parcel->status == ParcelStatus::DELIVERED) {
+        return $this->responseWithError('The parcel has been received and its status cannot be changed.', [], 400);
+    }
 
         switch ($request->status_action) {
             //return to qourier

@@ -74,7 +74,7 @@ Route::prefix('v10')->group(function() {
             Route::get('/dashboard/filter',                             [DashboardController::class, 'filter']);
             Route::get('/profile',                                      [AuthController::class, 'profile']);
             Route::post('/profile/update',                              [AuthController::class,'profileUpdate']);
-            //push notification
+            //push notificatio
             Route::post('fcm-subscribe',                                [PushNotificationController::class, 'fcmSubscribe']);
             Route::post('fcm-unsubscribe',                              [PushNotificationController::class, 'fcmUnsubscribe']);
 
@@ -214,9 +214,9 @@ Route::prefix('v10')->group(function() {
             
             //5.parcel
 
-                  Route::get('new/parcel/index',                          [ParcelController1::class, 'index1'])->name('parcel.index');
-                        Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('parcel.create');
-                        Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('parcel.store');
+                  Route::get('new/parcel/index',                          [ParcelController1::class, 'index1'])->name('api.parcel.index');
+                        Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('api.parcel.create');
+                        Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('api.parcel.store');
         
         //6.DelivaryMan
             Route::get('deliverymanMar',                                            [DeliverymanApiController::class, 'index']);

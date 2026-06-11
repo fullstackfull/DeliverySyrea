@@ -1758,10 +1758,43 @@ class ParcelRepository implements ParcelInterface {
     }
 
     public function parcelDelivered($id,$request){
-
-
         try {
+//new code
+           DB::beginTransaction();
+           $parcel = Parcel::find($id);
+           if (!$parcel) {
+         DB::rollBack();
+            return false;
+         }
 
+       // $commissionPercentage = Auth::user()->delivery_worker_percentage ?? 0;
+        $commissionPercentage =10;
+        $commissionAmount = ($parcel->delivery_charge * $commissionPercentage) / 100;
+
+        if ($commissionAmount > 0&& $parcel->company_id) {
+            $walletService = app(\App\Http\Services\WalletService::class);
+             $walletService->deduct(
+                 //يمكن نحتاج نعدلا
+                 $parcel->company_id,
+                 $commissionAmount,
+                 'delivery_commission_deduction',
+                  $parcel->id,
+                 'Parcel',
+                 ' Delivery commission discount',
+                 'recharge'
+            );
+
+            $walletService->deposit(
+                Auth::user()->id,
+                $commissionAmount,
+                'delivery_commission_income',
+                $parcel->id,
+                'Parcel',
+                'Add delivery commission',
+                'return'
+            );
+        }
+        //////////////////////////
             $parcelDelivered                = new ParcelEvent();
             $parcelDelivered->parcel_id     = $id;
             $parcelDelivered->note          = $request->note;
@@ -1982,14 +2015,13 @@ class ParcelRepository implements ParcelInterface {
             }catch (\Exception $exception){
 
             }
+            DB::commit();
             return true;
         } catch (\Throwable $th) {
 
             return false;
         }
     }
-
-
 
     public function parcelDeliveredCancel($id,$request){
         try {

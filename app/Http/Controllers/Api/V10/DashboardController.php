@@ -145,12 +145,40 @@ class DashboardController extends Controller
             $this->data['delivers'] = $delivers;
             $this->data['par_delivers'] = $par_delivers;
             $this->data['returns'] = $returns;
+//new code
+        $currentUserId = auth()->user()->id;
+        $returnWallet = \App\Models\MyWallet::where('user_id', $currentUserId)
+            ->where('type', 'return')
+            ->first();
+        $this->data['return_wallet_balance'] = $returnWallet 
+            ? (string) number_format($returnWallet->balance, 2, '.', '') 
+            : '0.00';
 
-            return $this->responseWithSuccess(__('dashboard.title'), $this->data, 200);
-        }catch (\Exception $exception){
-            return $this->responseWithError(__('dashboard.title'), [], 500);
+        $rechargeWallet = \App\Models\MyWallet::where('user_id', $currentUserId)
+            ->where('type', 'recharge')
+            ->first();
+        $this->data['recharge_wallet_balance'] = $rechargeWallet 
+            ? (string) number_format($rechargeWallet->balance, 2, '.', '') 
+            : '0.00';
 
-        }
+        $totalCredits = \App\Models\WalletTransaction::where('user_id', $currentUserId)
+            ->where('operation_type', 'credit')
+            ->sum('amount');
+        $this->data['total_wallet_credits'] = (string) number_format($totalCredits, 2, '.', '');
+
+        $totalDebits = \App\Models\WalletTransaction::where('user_id', $currentUserId)
+            ->where('operation_type', 'debit')
+            ->sum('amount');
+        $this->data['total_wallet_debits'] = (string) number_format($totalDebits, 2, '.', '');
+
+        $netProfit = $totalCredits - $totalDebits;
+        $this->data['wallet_net_profit'] = (string) number_format($netProfit, 2, '.', '');
+        // end
+        return $this->responseWithSuccess(__('dashboard.title'), $this->data, 200);
+    }catch (\Exception $exception){
+        return $this->responseWithError(__('dashboard.title'), [], 500);
+
+    }
     }
 
 
