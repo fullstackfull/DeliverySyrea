@@ -1,14 +1,5 @@
 <?php
-/*
-|--------------------------------------------------------------------------
-| Laravel WeCourier App
-|--------------------------------------------------------------------------
-|
-| Autor Name : WemaxDevs
-| Website : www.wemaxdevs.com
-| Email : info@wemaxdevs.com
-|
-*/
+
 
 use App\Http\Controllers\AamarpayController;
 use App\Http\Controllers\Backend\AccidentController;
