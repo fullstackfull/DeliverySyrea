@@ -30,13 +30,13 @@ class GeneralSettingsSeeder extends Seeder
         $row->email        = "info@wecourier.com";
         $row->address      = "Mirpur 10, Dhaka, Bangladesh";
         $row->currency     = "$";
-        $row->copyright    = "Copyright © All rights reserved. Development by WemaxDevs.";
+        $row->copyright    = "Copyright © All rights reserved. Development by lynomia.";
         $row->logo         = 8;
         $row->favicon      = 9;
         $row->par_track_prefix     = 'we';
         $row->invoice_prefix       = 'we';
         $row->current_version      = '1';
-        $row->primary_color        = '#7e0095';
+        $row->primary_color        = '#f15a24';
         $row->text_color           = '#ffffff';
         $row->save();
 
@@ -55,7 +55,7 @@ class GeneralSettingsSeeder extends Seeder
         $row->par_track_prefix     = 'co';
         $row->invoice_prefix       = 'co';
         $row->current_version      = '1';
-        $row->primary_color        = '#7e0095';
+        $row->primary_color        = '#f15a24';
         $row->text_color           = '#ffffff'; 
         $row->subscription_id      = 1;
         $row->plan_id              = 1;

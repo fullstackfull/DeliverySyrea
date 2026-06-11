@@ -58,7 +58,7 @@
                                 @elseif(isset($purchase_verify))
                                     <a href="https://wa.me/+8801912938002" class="btn btn-secondary btn-lg ">
                                         <div class="d-flex align-items-center">
-                                            <i class="fa-brands fa-whatsapp me-3" style="font-size: 30px;margin-right:5px"></i> <span>Contact with WemaxDevs</span>
+                                            <i class="fa-brands fa-whatsapp me-3" style="font-size: 30px;margin-right:5px"></i> <span>Contact with syria-delicery</span>
                                         </div>
                                     </a>
                                 @else
@@ -78,7 +78,7 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class=" col-12">
-                            Copyright © 2022 Concept. All rights reserved. Development by <a href="https://wemaxdevs.com">WemaxDevs</a>.
+                            Copyright © 2022 Concept. All rights reserved. Development by <a href="https://syriadelivery.com">syria-delivery</a>.
                     </div>
 
                 </div>
