@@ -42,7 +42,9 @@ class User extends Authenticatable
         'google_id',
         'user_type',
         'company_type',
-        'delivery_rate_per_km'
+        'delivery_rate_per_km',
+        'rate_per_kg',
+        'delivery_worker_percentage'
     ];
 
 

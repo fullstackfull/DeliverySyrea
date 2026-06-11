@@ -42,10 +42,15 @@ class MerchantParcelRepository implements MerchantParcelInterface {
   /* new code */
   
     public function deliverycompany()
-    {
-        return User::where('user_type', UserType::ADMIN)->where('id','!=','6')->where('company_owner', BooleanStatus::YES)->where('status',1)->orderByDesc('id')->get(['id','name','company_type']);
-       
-    }
+{
+    return User::where('user_type', UserType::ADMIN)
+        ->where('id', '!=', 6)
+        ->where('company_owner', BooleanStatus::YES)
+        ->where('status', 1)
+        ->orderByDesc('id')
+        ->select('company_id as id', 'name', 'company_type')
+        ->get();
+}
 
 
 
@@ -121,12 +126,38 @@ class MerchantParcelRepository implements MerchantParcelInterface {
     }
 
     public function statusUpdate($id, $status_id) {
-        $parcel         = Parcel::find($id);
-        $parcel->status = $status_id;
-        $parcel->save();
-        return true;
-    }
-
+    $parcel = Parcel::find($id);
+    $parcel->status = $status_id;
+    $parcel->save();
+    
+   // new code
+   $event = new ParcelEvent();
+    $event->company_id = $parcel->company_id;
+   $event->parcel_id = $parcel->id;
+   $event->parcel_status = $status_id;
+   $event->created_by = auth()->id();
+   $event->note = 'تم تغيير حالة الطرد إلى: ' . __('parcelStatus.' . $status_id);
+///////////////////   
+    $event->save();
+    return true;
+}
+public function statusUpdate1($id, $status_id, $delivery_man_id = null) {
+    $parcel = Parcel::find($id);
+    $parcel->status = $status_id;
+    $parcel->save();
+    
+    // إنشاء حدث في parcel_events
+    $event = new ParcelEvent();
+    $event->company_id = $parcel->company_id;
+    $event->parcel_id = $parcel->id;
+    $event->parcel_status = $status_id;
+    $event->delivery_man_id = $delivery_man_id;
+    $event->note = 'تم تغيير حالة الطرد إلى: ' . __('parcelStatus.' . $status_id);
+    $event->created_by = auth()->id();
+    $event->save();
+    
+    return true;
+}
     public function getMerchant($id){
         return Merchant::where('user_id',$id)->first();
     }
@@ -173,7 +204,7 @@ class MerchantParcelRepository implements MerchantParcelInterface {
             $chargeDetails = json_decode($request->chargeDetails);
 
             $parcel                         = new Parcel();
-            $parcel->company_id             = settings()->id;
+            $parcel->company_id = $request->company_id ?? settings()->id;
             $parcel->merchant_id            = $request->merchant_id ?? $merchant_id;
             $parcel->first_hub_id           = auth()->user()->hub_id;
             $parcel->hub_id                 = auth()->user()->hub_id;
@@ -277,7 +308,16 @@ class MerchantParcelRepository implements MerchantParcelInterface {
             $parcel->tracking_id             = $this->RandomTrackingID();
             $parcel->cod_amount2 = $request->cod_amount2 ?? 0;
             $parcel->save();
-
+       
+            // new code   
+            $event = new ParcelEvent();
+            $event->company_id = $request->company_id ?? settings()->id;
+            $event->parcel_id = $parcel->id;
+            $event->parcel_status = ParcelStatus::PENDING;
+            $event->note = 'تم إنشاء الطرد بنجاح';
+            $event->created_by = auth()->id();
+            $event->save();
+             /////////////
             try {
                 //wallet
                 if ($parcel) :

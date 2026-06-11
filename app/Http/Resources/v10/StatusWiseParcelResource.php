@@ -25,6 +25,8 @@ class StatusWiseParcelResource extends JsonResource
             "current_payable"   => (string) $this->current_payable,
             "status_name"       => trans("parcelStatus.".$this->status), 
             'date'              => date('d-m-Y', strtotime($this->updated_at)) ,
+             'cod_amount2'     => $this->is_amount_collected ? null : $this->cod_amount2,
+            'is_amount_collected' => (bool) $this->is_amount_collected,
         ];
     }
 }

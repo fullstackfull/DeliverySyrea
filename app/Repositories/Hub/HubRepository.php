@@ -6,13 +6,38 @@ use App\Repositories\Hub\HubInterface;
 use Carbon\Carbon;
 
 class HubRepository implements HubInterface{
-    public function all(){
+     public function all(){
     if( auth()->check() && auth()->user()->user_type == 6){
                     return Hub::where('company_id',3)->orderByDesc('id')->paginate(10);
 
         }
         return Hub::where('company_id',settings()->id)->orderByDesc('id')->paginate(10);
     }
+
+
+
+
+    public function store($request){
+
+ $targetCompanyId = (auth()->check() && auth()->user()->user_type == 6) ? 3 : settings()->id;
+
+        try {
+            $hub           = new Hub();
+            $hub->company_id =  $targetCompanyId;
+            $hub->name     = $request->name;
+            $hub->phone    = $request->phone;
+            $hub->address  = $request->address;
+            $hub->hub_lat  = $request->lat;
+            $hub->hub_long = $request->long;
+            $hub->status   = $request->status;
+            $hub->save();
+            return true;
+        }
+        catch (\Exception $e) {
+            return false;
+        }
+    }
+
     public function filter($request){
         return Hub::where('company_id',settings()->id)->where(function($query)use($request){
             if($request->name){
@@ -31,23 +56,7 @@ class HubRepository implements HubInterface{
         return Hub::find($id);
     }
 
-    public function store($request){
-        try {
-            $hub           = new Hub();
-            $hub->company_id = settings()->id;
-            $hub->name     = $request->name;
-            $hub->phone    = $request->phone;
-            $hub->address  = $request->address;
-            $hub->hub_lat  = $request->lat;
-            $hub->hub_long = $request->long;
-            $hub->status   = $request->status;
-            $hub->save();
-            return true;
-        }
-        catch (\Exception $e) {
-            return false;
-        }
-    }
+   
     public function update($id, $request)
     {
         try {

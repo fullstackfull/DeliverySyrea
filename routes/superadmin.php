@@ -31,7 +31,8 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Database\Models\Domain;
-
+use App\Http\Controllers\Backend\HubController;
+use App\Http\Controllers\Backend\MerchantController;
 Route::middleware(['XSS', 'IsInstalled'])->group(function () {
 
     $domain = false;
@@ -70,7 +71,45 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
             Route::get('/dashboard',                   [DashbordController::class, 'index'])->name('dashboard.index');
             Route::get('/subscription',                [PlanController::class, 'subscription'])->name('subscription.index');
             Route::get('/admin/subscription/history',  [PlanController::class, 'subscriptionHistory'])->name('admin.subscription.history');
+            
 
+                        Route::get('merchant/index',          [MerchantController::class, 'index'])->name('merchant.index');
+                        Route::get('merchant/create',         [MerchantController::class, 'create'])->name('merchant.create');
+                        Route::post('merchant/store',         [MerchantController::class, 'store'])->name('merchant.store');
+                        Route::get('merchant/edit/{id}',      [MerchantController::class, 'edit'])->name('merchant.edit');
+                        Route::put('merchant/update/{id}',    [MerchantController::class, 'update'])->name('merchant.update');
+                        Route::delete('merchant/delete/{id}', [MerchantController::class, 'destroy'])->name('merchant.delete');
+                        Route::get('merchant/view/{id}',      [MerchantController::class, 'view'])->name('merchant.view');
+                        Route::get('merchant/invoice-generate/{id}',      [MerchantController::class, 'invoiceGenerate'])->name('merchant.invoice.generate');
+
+
+
+                           Route::get('hubs',                                              [HubController::class, 'index'])->name('hubs.index');
+                        Route::get('hubs/filter',                                       [HubController::class, 'filter'])->name('hubs.filter');
+                        Route::get('hubs/create',                                       [HubController::class, 'create'])->name('hubs.create');
+                        Route::post('hubs/store',                                       [HubController::class, 'store'])->name('hubs.store');
+                        Route::get('hubs/edit/{id}',                                    [HubController::class, 'edit'])->name('hubs.edit');
+                        Route::put('hubs/update',                                       [HubController::class, 'update'])->name('hubs.update');
+                        Route::delete('hub/delete/{id}',                                [HubController::class, 'destroy'])->name('hub.delete');
+                        Route::get('hub/view/{id}',                                     [HubController::class, 'view'])->name('hub.view');
+                        Route::get('hub/map/show',                                      [HubController::class, 'parcelHubs'])->name('parcel.parcel.hubs');
+
+                        Route::get('hub/incharge/{hubID}/index',                    [HubInChargeController::class, 'index'])->name('hub-incharge.index');
+                        Route::get('hub/incharge/{hubID}/create',                   [HubInChargeController::class, 'create'])->name('hub-incharge.create');
+                        Route::post('hub/incharge/{hubID}/store',                   [HubInChargeController::class, 'store'])->name('hub-incharge.store');
+                        Route::get('hub/incharge/{hubID}/edit/{id}',                [HubInChargeController::class, 'edit'])->name('hub-incharge.edit');
+                        Route::put('hub/incharge/{hubID}/update/{id}',              [HubInChargeController::class, 'update'])->name('hub-incharge.update');
+                        Route::delete('hub/incharge/{hubID}/delete/{id}',           [HubInChargeController::class, 'destroy'])->name('hub-incharge.destroy');
+                        Route::get('hub/incharge/{hubID}/assigned/{id}',            [HubInChargeController::class, 'assigned'])->name('hub-incharge.assigned');
+                        Route::get('users',          [UserController::class, 'index'])->name('users.index');
+                        Route::get('users/filter',   [UserController::class, 'filter'])->name('users.filter');
+                        Route::get('users/create',   [UserController::class, 'create'])->name('users.create');
+                        Route::post('users/store',   [UserController::class, 'store'])->name('users.store');
+                        Route::get('users/edit/{id}', [UserController::class, 'edit'])->name('users.edit');
+                        Route::put('users/update',   [UserController::class, 'update'])->name('users.update');
+                        Route::get('users/permissions/{id}',  [UserController::class, 'permission'])->name('users.permission');
+                        Route::put('users/permissions/update', [UserController::class, 'permissionsUpdate'])->name('users.permissions.update');
+                        Route::delete('user/delete/{id}',     [UserController::class, 'destroy'])->name('user.delete');
             Route::prefix('super-admin')->group(function () {
                 Route::prefix('plan')
                     ->controller(PlanController::class)

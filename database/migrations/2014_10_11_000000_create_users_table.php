@@ -63,6 +63,12 @@ return new class extends Migration
   $table->decimal('delivery_rate_per_km', 10, 2)
                   ->nullable()
                   ->default(1.50);
+ $table->decimal('rate_per_kg', 10, 2)
+      ->nullable()
+      ->default(5.00);
+      $table->decimal('delivery_worker_percentage', 5, 2)
+                  ->nullable()
+                  ->default(0.00);
     $table->rememberToken();
     $table->timestamps();
 

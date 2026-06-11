@@ -136,6 +136,7 @@ Route::prefix('v10')->group(function() {
             Route::get('parcel/index',                                  [ParcelController::class,'index']);
          Route::post('parcel/delivery-category',                        [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
             Route::get('parcel/create',                                 [ParcelController::class,'create']);
+             Route::post('/parcels/{id}/verify-weight', [ParcelController::class, 'verifyWeight']);
             Route::post('parcel/store',                                 [ParcelController::class,'store']);
              Route::post('parcel/calculateDelivery',                                [ParcelController::class,'calculateDelivery']);
             Route::post('parcel/delivery-category',                 [ParcelController::class, 'deliveryWeight'])->name('parcel.deliveryCategory.deliveryWeight');
@@ -227,6 +228,7 @@ Route::prefix('v10')->group(function() {
        //MyWallet
          Route::get('/wallet', [ApiMyWalletController::class, 'show']);
          Route::get('/wallet/{type}/transactions', [ApiMyWalletController::class, 'transactions']);
+         Route::get('/my-wallet-transactions', [ApiMyWalletController::class, 'getMyTransactions']);
        
        //
             });

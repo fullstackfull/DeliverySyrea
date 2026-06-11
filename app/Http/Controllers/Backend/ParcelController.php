@@ -184,9 +184,9 @@ public function store1(StoreRequest $request)
         if ($result) {
             return response()->json([
                 'success' => true,
-                'delivery_types' => $deliveryTypes,
-                'categories'     => $categories,
-                'packaging'      => $packaging,
+                //'delivery_types' => $deliveryTypes,
+               // 'categories'     => $categories,
+                //'packaging'      => $packaging,
                 'message' => 'Item added successfully',
                 'data'    => $result
             ], 201);

@@ -4,7 +4,8 @@ namespace App\Http\Controllers\DeveloperSeries;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
+use App\Models\WalletTransaction;
+use Illuminate\Http\JsonResponse;
 class ApiMyWalletController extends Controller
 {
    public function show(Request $request)
@@ -19,7 +20,6 @@ class ApiMyWalletController extends Controller
                 ], 401);
             }
 
-            // جلب المحفظتين مع تحميل آخر 10 حركات لكل محفظة
             $user->load([
                 'rechargeWallet.transactions' => function ($query) {
                     $query->latest()->take(10);
@@ -66,9 +66,6 @@ class ApiMyWalletController extends Controller
         }
     }
 
-    /**
-     * عرض حركات محفظة معينة (مع Pagination)
-     */
     public function transactions(Request $request, $type)
     {
         try {
@@ -81,7 +78,6 @@ class ApiMyWalletController extends Controller
                 ], 401);
             }
 
-            // التحقق من نوع المحفظة
             if (!in_array($type, ['recharge', 'return'])) {
                 return response()->json([
                     'success' => false,
@@ -89,7 +85,6 @@ class ApiMyWalletController extends Controller
                 ], 422);
             }
 
-            // جلب المحفظة المطلوبة
             $wallet = $type === 'recharge' ? $user->rechargeWallet : $user->returnWallet;
 
             if (!$wallet) {
@@ -99,7 +94,6 @@ class ApiMyWalletController extends Controller
                 ], 404);
             }
 
-            // جلب الحركات مع Pagination (20 حركة في كل صفحة)
             $transactions = $wallet->transactions()
                 ->with('reference')
                 ->latest()
@@ -124,5 +118,23 @@ class ApiMyWalletController extends Controller
                 'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
+    }
+       public function getMyTransactions(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (!$user) {
+            return response()->json(['status' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $transactions = WalletTransaction::where('user_id', $user->id)
+            ->with(['myWallet', 'reference'])
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'تم جلب معاملاتك بنجاح',
+            'data' => $transactions
+        ], 200);
     }
 }

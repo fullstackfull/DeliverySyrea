@@ -14,6 +14,10 @@ class ParcelResource extends JsonResource
      */
     public function toArray($request)
     {
+ $company = \App\Models\User::where('company_id', $this->company_id)
+            ->whereNotNull('company_type')
+            ->select('company_type', 'name')
+            ->first();
 
         return [
             "id"                    => $this->id,
@@ -48,7 +52,14 @@ class ParcelResource extends JsonResource
             "marchant_lat"       => $this->pickup_lat,
             "customer_lat"       => $this->customer_lat,
             "customer_long"       => $this->customer_long,
-
+             'cod_amount2'     => $this->is_amount_collected ? null : $this->cod_amount2,
+            'is_amount_collected' => (bool) $this->is_amount_collected,
+            'company_id'      => $this->company_id,
+            'company_name'    => $company->name ?? null,
+            'company_type'    => $company->company_type ?? null,
+            'delivery_charge' => $this->delivery_charge,
+            'cod_amount2'     => $this->is_amount_collected ? null : $this->cod_amount2,
+            'is_amount_collected' => (bool) $this->is_amount_collected,
         ];
     }
 

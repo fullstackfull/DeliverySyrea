@@ -60,7 +60,7 @@
                         <p class="h3">{{ __('hub.title') }}</p>
                     </div>
                     <div class="col-6">
-                        @if(hasPermission('hub_create')             == true )
+                        @if(hasPermission('hub_create')             == true  || auth()->user()->user_type == 6)
                         <a href="{{route('hubs.create')}}" class="btn btn-primary btn-sm float-right" data-toggle="tooltip" data-placement="top" title="{{__('levels.add')}}"><i class="fa fa-plus"></i></a>
                         @endif
                         <a href="{{route('parcel.parcel.hubs')}}" target="_blank" class="btn btn-sm btn-secondary mr-1 float-right" data-toggle="tooltip" data-placement="top" title="Parcel Map"><i class="fa fa-map-location"></i>  {{ __('parcel.map') }}</a>
@@ -82,6 +82,7 @@
                                         hasPermission('hub_update')             == true ||
                                         hasPermission('hub_delete')           == true ||
                                         hasPermission('hub_incharge_read')    == true
+                                        || auth()->user()->user_type == 6
                                         )
                                     <th>{{__('levels.actions')}}</th>
                                     @endif
@@ -106,6 +107,7 @@
                                     hasPermission('hub_update')           == true ||
                                     hasPermission('hub_delete')           == true ||
                                     hasPermission('hub_incharge_read')    == true
+                                    || auth()->user()->user_type == 6
                                     )
                                     <td>
                                         <div class="row">
@@ -113,17 +115,17 @@
                                             <button tabindex="-1" data-toggle="dropdown" type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split"><span class="sr-only">Toggle Dropdown</span></button>
 
                                             <div class="dropdown-menu">
-                                                @if(hasPermission('hub_view')  == true )
+                                                @if(hasPermission('hub_view')  == true || auth()->user()->user_type == 6)
                                                     <a href="{{route('hub.view',$hub->id)}}" class="dropdown-item"><i class="fas fa-eye" aria-hidden="true"></i> {{__('levels.view')}}</a>
                                                 @endif
 
-                                                @if(hasPermission('hub_update')  == true )
+                                                @if(hasPermission('hub_update')  == true || auth()->user()->user_type == 6)
                                                     <a href="{{route('hubs.edit',$hub->id)}}" class="dropdown-item"><i class="fas fa-edit" aria-hidden="true"></i> {{__('levels.edit')}}</a>
                                                 @endif
                                                 @if(hasPermission('hub_incharge_read')    == true )
                                                     <a href="{{route('hub-incharge.index',$hub->id)}}" class="dropdown-item"><i class="fas fa-plus-circle" aria-hidden="true"></i> {{ __('hubs.hub_incharge') }}</a>
                                                 @endif
-                                                @if(hasPermission('hub_delete')  == true  )
+                                                @if(hasPermission('hub_delete')  == true  || auth()->user()->user_type == 6)
                                                     <form action="{{route('hub.delete',$hub->id)}}" method="POST" id="delete" data-title="{{ __('delete.hub') }}">
                                                         @method('DELETE')
                                                         @csrf
@@ -161,3 +163,5 @@
 </div>
 <!-- end wrapper  -->
 @endsection()
+
+

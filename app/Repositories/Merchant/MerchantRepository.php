@@ -193,7 +193,7 @@ class MerchantRepository implements MerchantInterface{
         $uniqueID = $this->generateUniqueID();
         $merchantUser = new User();
         $merchantUser->unique_id = $uniqueID;
-        $merchantUser->company_id = settings()->id;
+        $merchantUser->company_id =  $targetCompanyId;
         $merchantUser->name = $request->name;
         $merchantUser->mobile = $request->mobile;
         $merchantUser->email = $request->email;
@@ -209,7 +209,7 @@ class MerchantRepository implements MerchantInterface{
         $merchantUser->save();
 
         $merchant = new Merchant();
-        $merchant->company_id = settings()->id;
+        $merchant->company_id =  $targetCompanyId;
         $merchant->user_id = $merchantUser->id;
         $merchant->business_name = $request->business_name;
         $merchant->merchant_unique_id = $uniqueID;
@@ -248,7 +248,7 @@ class MerchantRepository implements MerchantInterface{
             foreach ($deliveryCharges as $delivery) {
                 $deliveryCharge = new MerchantDeliveryCharge();
                 $deliveryCharge->merchant_id = $merchant->id;
-                $deliveryCharge->company_id = settings()->id;
+                $deliveryCharge->company_id =  $targetCompanyId;
                 $deliveryCharge->delivery_charge_id = $delivery->id;
                 $deliveryCharge->weight = $delivery->weight;
                 $deliveryCharge->category_id = $delivery->category_id;

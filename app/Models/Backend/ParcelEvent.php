@@ -18,13 +18,16 @@ class ParcelEvent extends Model
     ];
 
     public static function boot()
-    {
-        parent::boot(); 
-        static::creating(function($model)
-        {
+{
+    parent::boot(); 
+    
+    static::creating(function($model) {
+        // التحقق مما إذا كانت company_id فارغة أو لم يتم تحديدها في الريكويست
+        if (empty($model->company_id)) {
             $model->company_id = settings()->id; 
-        }); 
-    }
+        }
+    }); 
+}
 
 
     public function deliveryMan(){

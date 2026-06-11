@@ -25,7 +25,7 @@ use App\Mail\ContactMail;
 use Illuminate\Support\Facades\Mail;
 use App\Repositories\DeliveryCharge\DeliveryChargeInterface;
 use App\Http\Services\WalletService;
-
+use App\Http\Resources\DeveloperSeries\ParcelLogResource;
 class ParcelController extends Controller
 {
 
@@ -129,98 +129,6 @@ public function deliveryWeight(Request $request)
         }
     }
 
-// public function store(Request $request)
-// {
-//     $validator = new StoreRequest();
-//     $validator = Validator::make($request->all(), $validator->rules());
-
-//     if ($validator->fails()) {
-//         return $this->responseWithError(__('parcel.title'), ['message' => $validator->errors()], 422);
-//     }
-    
-//     $userID = auth()->user()->id;
-//     $merchant = $this->repo->getMerchant($userID);
-
-//     /* new code*/
-//     $calculationInfo = $this->calculateDeliveryCharge($request);
-//         if ($calculationInfo) {
-//         $chargeDetails = json_decode($request->chargeDetails);
-//         if ($chargeDetails) {
-//             $chargeDetails->deliveryChargeAmount = $calculationInfo['calculated_delivery_charge'];
-//             $request->merge(['chargeDetails' => json_encode($chargeDetails)]);
-//         }
-//     }
-//     /*end new code*/
-
-//     if($this->repo->store($request, $merchant->id)){
-//         if ($calculationInfo) {
-//             return response()->json([
-//                 'success' => true,
-//                 'message' => __('parcel.added_msg'),
-//                 'calculation' => $calculationInfo,
-//                 'data' => []
-//             ], 200);
-//         }
-        
-//         return $this->responseWithSuccess(__('parcel.added_msg'), [], 200);
-        
-//     }else{
-//         return $this->responseWithError(__('parcel.error_msg'), [], 500);
-//     }
-// }
-// public function store(Request $request)
-// {
-//     $validator = new StoreRequest();
-//     $validator = Validator::make($request->all(), $validator->rules());
-
-//     if ($validator->fails()) {
-//         return $this->responseWithError(__('parcel.title'), ['message' => $validator->errors()], 422);
-//     }
-    
-//     $userID = auth()->user()->id;
-//     $merchant = $this->repo->getMerchant($userID);
-
-//     /* new code - حساب أجرة التوصيل */
-//     $calculationInfo = $this->calculateDeliveryCharge($request);
-//     if ($calculationInfo) {
-//         $chargeDetails = json_decode($request->chargeDetails);
-//         if ($chargeDetails) {
-//             $chargeDetails->deliveryChargeAmount = $calculationInfo['calculated_delivery_charge'];
-//             $request->merge(['chargeDetails' => json_encode($chargeDetails)]);
-//         }
-//     }
-//     /* end new code */
-
-//     if($this->repo->store($request, $merchant->id)){
-        
-//         /* new code  */
-//         if ($calculationInfo) {
-//             $lastParcel = \App\Models\Backend\Parcel::where('merchant_id', $merchant->id)
-//                 ->latest()
-//                 ->first();
-            
-//             if ($lastParcel) {
-//                 $this->repo->statusUpdate($lastParcel->id, ParcelStatus::RECEIVED_WAREHOUSE);
-//             }
-//         }
-//         /* end new code */
-        
-//         if ($calculationInfo) {
-//             return response()->json([
-//                 'success' => true,
-//                 'message' => __('parcel.added_msg') . ' - تم تعليق الطرد لرجل التوصيل فوراً',
-//                 'calculation' => $calculationInfo,
-//                 'data' => []
-//             ], 200);
-//         }
-        
-//         return $this->responseWithSuccess(__('parcel.added_msg'), [], 200);
-        
-//     } else {
-//         return $this->responseWithError(__('parcel.error_msg'), [], 500);
-//     }
-// }
-
 public function store(Request $request)
 {
     $validator = new StoreRequest();
@@ -244,6 +152,7 @@ public function store(Request $request)
     DB::beginTransaction();
 
     try {
+        
         if ($this->repo->store($request, $merchant->id)) {
             
             $lastParcel = \App\Models\Backend\Parcel::where('merchant_id', $merchant->id)
@@ -272,7 +181,22 @@ public function store(Request $request)
                         'Parcel delivery fee discount',
                         'recharge'
                     );
-                }
+                
+                $companyOwner = \App\Models\User::where('company_id', $lastParcel->company_id)
+                        ->where('company_owner', 1)
+                        ->first();
+                    
+                    if ($companyOwner) {
+                        $this->walletService->deposit(
+                            $companyOwner->id,
+                            $amountToDeduct,
+                            'parcel_delivery_fee',
+                            $lastParcel->id,
+                            \App\Models\Backend\Parcel::class,
+                            'Parcel delivery fee from merchant #' . $userID,
+                            'return'
+                        );
+                    }}
             }
             
             DB::commit();
@@ -328,18 +252,24 @@ public function calculateDelivery(Request $request)
         'calculation' => $calculationInfo,
         
     ], 200);
-}
+   }
     public function logs($id)
     {
         try {
             $parcel       = $this->repo->get($id);
             $parcelevents = $this->repo->parcelEvents($id);
-            return $this->responseWithSuccess(__('parcel.parcel_logs'), ['parcel'=> new ParcelResource ($parcel),'parcelEvents'=>ParcelLogsResource::collection($parcelevents) ], 200);
-        }catch (\Exception $exception){
-            return $this->responseWithError(__('parcel.parcel_logs'), [], 500);
-
-        }
+            return $this->responseWithSuccess(
+            __('parcel.parcel_logs'), 
+            [
+                'parcel'       => new ParcelResource($parcel),
+            ], 
+            200
+        );
+} catch (\Exception $exception) {
+        return $this->responseWithError(__('parcel.parcel_logs'), [], 500);
     }
+        }
+    
 
 
     public function details($id)
@@ -350,6 +280,7 @@ public function calculateDelivery(Request $request)
             $parcelEvents = $this->repo->parcelEvents($id);
             return $this->responseWithSuccess(__('parcel.parcel_details'), ['parcel'=> new ParcelResource ($parcel),'parcelEvents'=>ParcelLogsResource::collection($parcelEvents) ], 200);
         }catch (\Exception $exception){
+                    \Log::error('Parcel Logs Error: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ':' . $exception->getLine());
             return $this->responseWithError(__('parcel.parcel_details'), [], 500);
 
         }
@@ -447,6 +378,7 @@ public function statusUpdate($id, $statusId)
         return $this->responseWithError(__('parcel.error_msg'), [], 500);
     }
 }
+
 
     public function update(Request $request,$id)
     {
@@ -569,60 +501,165 @@ public function parcelAllStatus(Request $request)
     return response()->json($status);
 }
     //new code
+
 private function calculateDeliveryCharge(Request $request): ?array
 {
     $companyId = $request->company_id ?? $request->company ?? null;
-
-    if (!$companyId) {
-        return null;
-    }
+    if (!$companyId) return null;
 
     $companyData = \App\Models\User::where('company_id', $companyId)
         ->whereNotNull('company_type')
-        ->select('company_type', 'delivery_rate_per_km')
+        ->select('company_type', 'delivery_rate_per_km','rate_per_kg')
         ->first();
 
-    if (!$companyData || $companyData->company_type != \App\Enums\CompanyType::DELIVERY) {
-        return null;
-    }
-
-    $ratePerKm = $companyData->delivery_rate_per_km ?? 1.50;
+    if (!$companyData) return null;
 
     if (!$request->pickup_long || !$request->pickup_lat || !$request->long || !$request->lat) {
-        return null;
+        return null; 
     }
 
     try {
-        $response = \Illuminate\Support\Facades\Http::timeout(60)
-            ->withoutVerifying()
-            ->withHeaders([
-                'Authorization' => env('ORS_API_KEY'),
-                'Accept' => 'application/geo+json',
-            ])
+        $response = \Illuminate\Support\Facades\Http::timeout(60)->withoutVerifying()
+            ->withHeaders(['Authorization' => env('ORS_API_KEY'), 'Accept' => 'application/geo+json'])
             ->get('https://api.openrouteservice.org/v2/directions/driving-car', [
                 'start' => $request->pickup_long . ',' . $request->pickup_lat,
                 'end'   => $request->long . ',' . $request->lat,
             ]);
         
-        if (!$response->successful()) {
-            return null;
-        }
+        if (!$response->successful()) return null;
         
         $distanceMeters = $response['features'][0]['properties']['segments'][0]['distance'] ?? 0;
         $distanceKm = $distanceMeters / 1000;
-        
-        $calculatedDeliveryCharge = $distanceKm * $ratePerKm;
-        
-        return [
-            'company_id' => $companyId,
-            'company_type' => $companyData->company_type,
-            'distance_km' => round($distanceKm, 2),
-            'rate_per_km' => $ratePerKm, 
-            'calculated_delivery_charge' => round($calculatedDeliveryCharge, 2),
-        ];
-        
+
+        if ($companyData->company_type == \App\Enums\CompanyType::DELIVERY) {
+            $ratePerKm = $companyData->delivery_rate_per_km ?? 1.50;
+            $calculatedCharge = $distanceKm * $ratePerKm;
+            return [
+                'company_type' => $companyData->company_type,
+                'distance_km' => round($distanceKm, 2),
+                'calculated_delivery_charge' => round($calculatedCharge, 2),
+            ];
+
+        } else {
+            $weight = $request->weight ?? 0;
+            $roundedWeight = ceil($weight); 
+            $ratePerKm = $companyData->delivery_rate_per_km ?? 1.50;
+            $ratePerKg = $companyData->rate_per_kg ?? 5.00; 
+            $calculatedCharge = ($roundedWeight * $ratePerKg) + ($distanceKm * $ratePerKm);
+
+            return [
+                'company_type' => $companyData->company_type,
+                'weight_kg' => $roundedWeight,
+                'distance_km' => round($distanceKm, 2),
+                'calculated_delivery_charge' => round($calculatedCharge, 2),
+            ];
+        }
+
     } catch (\Exception $e) {
         \Log::error('Failed to calculate delivery charge: ' . $e->getMessage());
         return null;
     }
-}}
+}
+
+public function verifyWeight(Request $request, $id)
+{
+    $validator = Validator::make($request->all(), [
+        'actual_weight' => 'required|numeric|min:0.1',
+    ]);
+
+    if ($validator->fails()) {
+        return $this->responseWithError('Validation failed', ['message' => $validator->errors()], 422);
+    }
+
+    DB::beginTransaction();
+    try {
+        $parcel = $this->repo->get($id);
+        if (!$parcel) {
+            return $this->responseWithError('The parcel could not be found or you do not have access to it.', [], 404);
+        }
+
+        if ($parcel->status != ParcelStatus::RECEIVED_WAREHOUSE) {
+            return $this->responseWithError('Weight can only be confirmed when the parcel is in the status (received at the warehouse)', [], 422);
+        }
+
+        $merchantUserId = optional($parcel->merchant)->user_id;
+        if (!$merchantUserId) {
+            return $this->responseWithError('The merchant account associated with this parcel could not be found.', [], 422);
+        }
+
+        $oldWeight = $parcel->weight;
+        $oldCharge = $parcel->delivery_charge ?? 0;
+        $newWeight = $request->actual_weight;
+
+        $parcelData = [
+            'company_id' => $parcel->company_id,
+            'weight' => $newWeight,
+            'pickup_lat' => $parcel->pickup_lat,
+            'pickup_long' => $parcel->pickup_long,
+            'lat' => $parcel->customer_lat,
+            'long' => $parcel->customer_long,
+        ];
+
+        $fakeRequest = new \Illuminate\Http\Request($parcelData);
+        $calculationInfo = $this->calculateDeliveryCharge($fakeRequest);
+
+        if (!$calculationInfo) {
+            DB::rollBack();
+            return $this->responseWithError('Failed to recalculate shipping costs. Please verify the package details.', [], 500);
+        }
+
+        $newCharge = $calculationInfo['calculated_delivery_charge'];
+        $difference = $newCharge - $oldCharge;
+
+        if ($difference > 0) {
+            $this->walletService->deduct(
+                $merchantUserId,
+                $difference,
+                'parcel_weight_difference',
+                $parcel->id,
+                \App\Models\Backend\Parcel::class,
+                "Difference in weight of parcel number#{$parcel->id} (Estimated weight:{$oldWeight}kg, Actual weight:{$newWeight}kg)",
+                'recharge'
+            );
+        } elseif ($difference < 0) {
+            $this->walletService->credit(
+                $merchantUserId,
+                abs($difference),
+                'parcel_weight_refund',
+                $parcel->id,
+                \App\Models\Backend\Parcel::class,
+                "Recover the weight difference of parcel number#{$parcel->id} (Estimated weight:: {$oldWeight}kg, Actual weight:{$newWeight}kg)"
+            );
+        }
+
+        $parcel->update([
+            'weight' => $newWeight,
+            'delivery_charge' => $newCharge,
+        ]);
+
+        DB::commit();
+
+        return $this->responseWithSuccess('Weight confirmed and shipping cost adjusted', [
+            'old_weight' => $oldWeight,
+            'new_weight' => $newWeight,
+            'old_charge' => $oldCharge,
+            'new_charge' => $newCharge,
+            'difference_charged' => $difference,
+            'calculation_details' => $calculationInfo,
+            'adjusted_wallet' => 'merchant_wallet'
+        ], 200);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+
+        if (str_contains($e->getMessage(), 'insufficient') || str_contains($e->getMessage(), 'account')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Insufficient balance',
+            ], 402);
+        }
+
+        return $this->responseWithError($e->getMessage() ?: 'Error during weight confirmation', [], 500);
+    }
+}
+}
