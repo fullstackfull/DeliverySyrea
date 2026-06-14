@@ -44,7 +44,8 @@ class User extends Authenticatable
         'company_type',
         'delivery_rate_per_km',
         'rate_per_kg',
-        'delivery_worker_percentage'
+        'delivery_worker_percentage',
+        'device_token'
     ];
 
 
@@ -193,6 +194,10 @@ public function rechargeWallet()
 public function returnWallet()
 {
     return $this->hasOne(MyWallet::class)->where('type', 'return');
+}
+public function codFloatWallet()
+{
+    return $this->hasOne(MyWallet::class)->where('type', 'cod_float');
 }
 
 /**

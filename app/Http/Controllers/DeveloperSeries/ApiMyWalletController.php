@@ -27,12 +27,15 @@ class ApiMyWalletController extends Controller
                 },
                 'returnWallet.transactions' => function ($query) {
                     $query->latest()->take(10);
-                }
+                },
+                'codFloatWallet.transactions' => function ($query) {
+                $query->latest()->take(10);
+            }
             ]);
 
             $rechargeWallet = $user->rechargeWallet;
             $returnWallet = $user->returnWallet;
-
+            $codFloatWallet = $user->codFloatWallet; 
             return response()->json([
                 'success' => true,
                 'message' => 'Wallet details retrieved successfully',
@@ -54,6 +57,14 @@ class ApiMyWalletController extends Controller
                         'status' => $returnWallet ? $returnWallet->status : 'active',
                         'recent_transactions' => $returnWallet ? $returnWallet->transactions : []
                     ],
+                    'cod_float_wallet' => [
+                    'id' => $codFloatWallet ? $codFloatWallet->id : null,
+                    'type' => 'cod_float',
+                    'balance' => $codFloatWallet ? (float) $codFloatWallet->balance : 0.00,
+                    'currency' => $codFloatWallet ? $codFloatWallet->currency : 'USD',
+                    'status' => $codFloatWallet ? $codFloatWallet->status : 'active',
+                    'recent_transactions' => $codFloatWallet ? $codFloatWallet->transactions : []
+                ],
                     'total_balance' => $user->getTotalBalance()
                 ]
             ], 200);

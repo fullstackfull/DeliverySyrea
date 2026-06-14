@@ -28,6 +28,11 @@ class PushNotificationController extends Controller
             ], 422);
         }
 
+
+            auth()->user()->update([
+        'device_token' => $request->device_token
+    ]);
+    
         return $this->pushNotificationService->fcmSubscribe($request);
 
     }

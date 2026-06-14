@@ -314,7 +314,7 @@ public function statusUpdate1($id, $status_id, $delivery_man_id = null) {
             $event->company_id = $request->company_id ?? settings()->id;
             $event->parcel_id = $parcel->id;
             $event->parcel_status = ParcelStatus::PENDING;
-            $event->note = 'تم إنشاء الطرد بنجاح';
+            $event->note = 'The package was created successfully';
             $event->created_by = auth()->id();
             $event->save();
              /////////////

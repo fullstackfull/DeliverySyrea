@@ -119,6 +119,32 @@ use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use Illuminate\Support\Facades\Http;
 
+Route::get('/test-token', function () {
+    $credentialsFilePath = storage_path('app/firebase-credentials.json');
+    $credentials = json_decode(file_get_contents($credentialsFilePath), true);
+    $client = new \Google\Auth\Credentials\ServiceAccountCredentials(
+        'https://www.googleapis.com/auth/firebase.messaging',
+        $credentials
+    );
+    $tokenData = $client->fetchAuthToken();
+    $accessToken = $tokenData['access_token'];
+    $projectId = 'delivery-syria-driv';
+
+    $response = \Illuminate\Support\Facades\Http::withHeaders([
+        'Authorization' => 'Bearer ' . $accessToken,
+        'Content-Type' => 'application/json',
+    ])->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", [
+        'message' => [
+            'token' => 'dRr4GdkZQXaEJS6lt-SUoe:APA91bEAf_QVWtKGGU-lfMnKnZ6UUS2mPPjM5J65hJE1ItrBvcm0P-Nau6957RRNJXjPaxJ0HDTfQ1fm4txzKAtg8XS8OeFHaE4fEkllFuSIzDVnBIx5IJM',
+            'notification' => [
+                'title' => 'تجربة',
+                'body' => 'وصل الإشعار ✅',
+            ],
+        ],
+    ]);
+
+    return $response->json();
+});
 
 
 // Route::get('ROUTE/API', function () {

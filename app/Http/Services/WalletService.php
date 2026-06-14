@@ -6,7 +6,7 @@ use App\Models\MyWallet;
 use App\Models\WalletTransaction;
 use Illuminate\Support\Facades\DB;
 use Exception;
-
+use Illuminate\Database\Eloquent\Model;
 class WalletService
 {
     /**
@@ -25,11 +25,10 @@ class WalletService
     public function deduct($userId, $amount, $category, $referenceId = null, $referenceType = null, $description = null, $walletType = 'return')
     {
         if ($amount <= 0) {
-            return true; // لا يوجد مبلغ للخصم
+            return true; 
         }
 
         return DB::transaction(function () use ($userId, $amount, $category, $referenceId, $referenceType, $description, $walletType) {
-            // 1. جلب المحفظة مع قفل الصف (Row Lock) لمنع التضارب في نفس اللحظة
             $wallet = MyWallet::where('user_id', $userId)
                 ->where('type', $walletType)
                 ->where('status', 'active')
@@ -40,12 +39,10 @@ class WalletService
                 throw new Exception('المحفظة غير موجودة أو مجمدة.');
             }
 
-            // 2. التحقق من كفاية الرصيد
             if ($wallet->balance < $amount) {
                 throw new Exception("رصيد المحفظة غير كافٍ. الرصيد الحالي: {$wallet->balance}");
             }
 
-            // 3. تنفيذ الخصم
             $wallet->balance -= $amount;
             $wallet->save();
 
@@ -72,7 +69,6 @@ class WalletService
         }
 
         return DB::transaction(function () use ($userId, $amount, $category, $referenceId, $referenceType, $description, $walletType) {
-            // جلب المحفظة أو إنشاؤها إذا لم تكن موجودة
             $wallet = MyWallet::firstOrCreate(
                 [
                     'user_id' => $userId,
@@ -89,14 +85,11 @@ class WalletService
                 throw new Exception('المحفظة مجمدة، لا يمكن الإيداع.');
             }
 
-            // قفل الصف أثناء العملية
             $wallet = MyWallet::where('id', $wallet->id)->lockForUpdate()->first();
 
-            // تنفيذ الإيداع
             $wallet->balance += $amount;
             $wallet->save();
 
-            // تسجيل الحركة
             WalletTransaction::create([
                 'my_wallet_id'      => $wallet->id,
                 'user_id'        => $userId,
@@ -111,6 +104,46 @@ class WalletService
             ]);
 
             return true;
+        });
+    }
+    public function recordCodCollection(int $userId, float $amount, Model $referenceModel, string $description = null): WalletTransaction
+    {
+        return DB::transaction(function () use ($userId, $amount, $referenceModel, $description) {
+            $wallet = MyWallet::firstOrCreate(
+                [
+                    'user_id' => $userId,
+                    'type' => 'cod_float',
+                    'currency' => 'USD',
+                ],
+                [
+                    'balance' => 0.00,
+                    'status' => 'active',
+                ]
+            );
+
+            if ($wallet->status !== 'active') {
+                throw new Exception('محفظة العهدات غير نشطة لهذا المستخدم.');
+            }
+
+            $wallet = MyWallet::where('id', $wallet->id)->lockForUpdate()->first();
+
+            $wallet->balance += $amount;
+            $wallet->save();
+
+            $transaction = WalletTransaction::create([
+                'my_wallet_id'    => $wallet->id,
+                'user_id'         => $userId,
+                'amount'          => $amount,
+                'operation_type'  => 'credit',
+                'category'        => 'cod_collected',
+                'reference_type'  => get_class($referenceModel),
+                'reference_id'    => $referenceModel->id,
+                'balance_after'   => $wallet->balance,
+                'currency'        => $wallet->currency,
+                'description'     => $description ?? "تحصيل نقدي من الطرد رقم {$referenceModel->id}",
+            ]);
+
+            return $transaction;
         });
     }
 }

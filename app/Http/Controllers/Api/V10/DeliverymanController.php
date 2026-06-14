@@ -63,7 +63,7 @@ class DeliverymanController extends Controller
         }
     }
 
-
+/*
     public function paymentLogs(){
         try {
 
@@ -74,8 +74,112 @@ class DeliverymanController extends Controller
         } catch (\Throwable $th) {
             return $this->responseWithError(__('parcel.error_msg'), [],500);
         }
-    }
+    }*/
+        //new code
+      public function paymentLogs()
+    {
+    try {
+        $userId = Auth::id();
+        $codWallet = \App\Models\MyWallet::where('user_id', $userId)
+            ->where('type', 'cod_float')
+            ->first();
 
+        $codBalance = $codWallet ? (float) $codWallet->balance : 0.00;
+        $codTransactions = [];
+
+        if ($codWallet) {
+            $codTransactions = \App\Models\WalletTransaction::where('my_wallet_id', $codWallet->id)
+                ->latest()
+                ->get()
+                ->map(function ($transaction) {
+                    $parcelDetails = null;
+                    try {
+                        if ($transaction->reference_type && class_exists($transaction->reference_type)) {
+                            $reference = $transaction->reference;
+                            if ($reference) {
+                                $parcelDetails = [
+                                    'parcel_id' => $reference->id,
+                                    'tracking_id' => $reference->tracking_id ?? 'غير متوفر',
+                                    'customer_name' => $reference->customer_name ?? 'غير متوفر',
+                                ];
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        \Log::warning("Could not load reference for transaction {$transaction->id}: " . $e->getMessage());
+                    }
+
+                    return [
+                        'id' => $transaction->id,
+                        'amount' => (float) $transaction->amount,
+                        'operation_type' => $transaction->operation_type,
+                        'category' => $transaction->category,
+                        'description' => $transaction->description,
+                        'balance_after' => (float) $transaction->balance_after,
+                        'date' => $transaction->created_at->format('Y-m-d H:i:s'),
+                        'parcel_details' => $parcelDetails
+                    ];
+                });
+        }
+
+        $returnWallet = \App\Models\MyWallet::where('user_id', $userId)
+            ->where('type', 'return')
+            ->first();
+
+        $returnBalance = $returnWallet ? (float) $returnWallet->balance : 0.00;
+        $returnTransactions = [];
+
+        if ($returnWallet) {
+            $returnTransactions = \App\Models\WalletTransaction::where('my_wallet_id', $returnWallet->id)
+                ->latest()
+                ->get()
+                ->map(function ($transaction) {
+                    $parcelDetails = null;
+                    try {
+                        if ($transaction->reference_type && class_exists($transaction->reference_type)) {
+                            $reference = $transaction->reference;
+                            if ($reference) {
+                                $parcelDetails = [
+                                    'parcel_id' => $reference->id,
+                                    'tracking_id' => $reference->tracking_id ?? 'غير متوفر',
+                                ];
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        \Log::warning("Could not load reference for transaction {$transaction->id}: " . $e->getMessage());
+                    }
+
+                    return [
+                        'id' => $transaction->id,
+                        'amount' => (float) $transaction->amount,
+                        'operation_type' => $transaction->operation_type,
+                        'category' => $transaction->category,
+                        'description' => $transaction->description,
+                        'balance_after' => (float) $transaction->balance_after,
+                        'date' => $transaction->created_at->format('Y-m-d H:i:s'),
+                        'parcel_details' => $parcelDetails
+                    ];
+                });
+        }
+        $data = [
+            'expense' => [
+                'current_balance' => $codBalance,
+                'transactions' => $codTransactions
+            ],
+            'income' => [
+                'current_balance' => $returnBalance,
+                'transactions' => $returnTransactions
+            ]
+        ];
+
+        return $this->responseWithSuccess(__('dashboard.delivery_man'), $data, 200);
+
+    } catch (\Throwable $th) {
+        \Log::error('Payment Logs Error: ' . $th->getMessage());
+        return $this->responseWithError(__('parcel.error_msg'), [], 500);
+    }
+}
+
+///////////////////////////////////////////
     public function parcelPaymentLogs(){
         try {
 
@@ -141,19 +245,56 @@ class DeliverymanController extends Controller
                 endif;
                 break;
 
-            //delivered
-            case ParcelStatus::DELIVERED:
-                if($this->parcel->parcelDelivered($request->parcel_id, $request)):
-                    return $this->responseWithSuccess(__('parcel.delivered_success'),['yyyyy'],200);
-                else:
-                    return $this->responseWithError(__('parcel.error_msg'), [],500);
-                endif;
-                break;
-            default:
-                return $this->responseWithError(__('parcel.error_msg'), [],500);
-                break;
+        case ParcelStatus::DELIVERED:
+   
+            if($this->parcel->parcelDelivered($request->parcel_id, $request)):
+                //new code
+         $parcel = \App\Models\Backend\Parcel::find($request->parcel_id);
+                if ($parcel->cod_amount2 > 0) {
+            $this->recordCodTransaction($parcel, 'Full collection ');
+        }
+        ///////////////////
+        return $this->responseWithSuccess(__('parcel.delivered_success'),['yyyyy'],200);
+        else:
+        return $this->responseWithError(__('parcel.error_msg'), [],500);
+      endif;
+      break;
+    }
+    }
+    //new code
+private function recordCodTransaction($parcel, string $descriptionPrefix)
+{
+    if ($parcel->cod_amount2 > 0) {
+        
+        $alreadyRecorded = \App\Models\WalletTransaction::where('reference_type', get_class($parcel))
+            ->where('reference_id', $parcel->id)
+            ->where('category', 'cod_collected')
+            ->exists();
 
+        if (!$alreadyRecorded) {
+            try {
+                $walletService = app(\App\Http\Services\WalletService::class);
+                
+                $userId = Auth::id();
+                
+                if (!$userId) {
+                    throw new \Exception('The user ID was not found.');
+                }
+                
+                $walletService->recordCodCollection(
+                    userId: $userId,
+                    amount: $parcel->cod_amount2,
+                    referenceModel: $parcel,
+                    description: "{$descriptionPrefix}  Parcel No {$parcel->id}"
+                );
+                
+                \Log::info(" Successfully recorded COD collection for parcel {$parcel->id}, user_id: {$userId}");
+                
+            } catch (\Exception $e) {
+                \Log::error(" Failed to record COD collection for parcel {$parcel->id}: " . $e->getMessage());
+                \Log::error("Stack trace: " . $e->getTraceAsString());
+            }
         }
     }
-
+}
 }
