@@ -14,6 +14,7 @@ use App\Http\Resources\DeveloperSeries\LoginResource;
 use App\Http\Resources\DeveloperSeries\UserResource;
 use App\Http\Requests\Profile\UpdateRequest;
 use App\Http\Requests\Profile\UpdatePasswordRequest;
+use App\Models\Backend\Parcel;
 class company extends Controller
 {
     protected $repo;
@@ -277,6 +278,47 @@ class company extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while refreshing the token',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
+        public function DashboardCompany(Request $request)
+    {
+        try {
+            // 1. جلب المستخدم المسجل دخوله حالياً
+            $user = $request->user();
+            
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'غير مصرح، يرجى تسجيل الدخول أولاً'
+                ], 401);
+            }
+
+            // 2. التأكد من أن المستخدم مرتبط بشركة
+            if (!$user->company_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'لا توجد شركة مرتبطة بهذا الحساب'
+                ], 404);
+            }
+
+            // 3. جلب العدد الإجمالي للطرود التابعة لهذه الشركة فقط
+            $totalParcels = Parcel::where('company_id', $user->company_id)->count();
+
+            // 4. إرجاع النتيجة بتنسيق JSON متوافق مع باقي الدوال في الكلاس
+            return response()->json([
+                'success' => true,
+                'message' => 'تم جلب إجمالي الطرود بنجاح',
+                'data' => [
+                    'total_parcels' => $totalParcels
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'حدث خطأ أثناء جلب بيانات لوحة التحكم',
                 'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }

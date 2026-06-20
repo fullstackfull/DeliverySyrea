@@ -1,50 +1,211 @@
-<section class="py-5 bg-light">
+<!-- ===== Pricing Section (New Design) ===== -->
+<section class="section" id="pricing">
     <div class="container">
+        
+        <!-- Section Head -->
+        <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
+            <span class="eyebrow" style="justify-content: center;">
+                <span class="lang-en">Pricing Plans</span>
+            </span>
+            <h2 class="lang-en">{{ settings()->name }} {{ __('levels.pricing') }}</h2>
+        </div>
 
-        <h3 class="text-center mb-5 fw-bold">
-            {{ settings()->name }} {{ __('levels.pricing') }}
-        </h3>
-
-        <div class="row g-4">
-
+        <!-- Pricing Grid -->
+        <div class="pricing-grid">
             @foreach ($plans as $plan)
-                <div class="col-xl-4">
+                <div class="pricing-card">
+                    
+                    <!-- Card Header: Name & Price -->
+                    <div class="pricing-header">
+                        <h4 class="plan-name">{{ $plan->name }}</h4>
+                        <div class="plan-price">
+                            <span class="currency">{{ @$settings->currency }}</span>
+                            <span class="amount">{{ $plan->price }}</span>
+                        </div>
+                        <span class="plan-cycle">/ {{ $plan->intval_name }}</span>
+                    </div>
 
-                    <div class="card pricing-card text-center p-4 shadow-sm h-100">
+                    <!-- Card Body: Features -->
+                    <div class="pricing-features">
+                        <!-- Highlighted Feature: Parcel Count -->
+                        <div class="feature-item highlight">
+                            <span class="status-icon">★</span>
+                            <span>{{ __('Total parcel count') }}: {{ $plan->parcel_count }}</span>
+                        </div>
 
-                        <h4 class="fw-bold">{{ $plan->name }}</h4>
+                        <!-- Modules Loop (Preserved Logic) -->
+                        @foreach ($allmodules as $module)
+                            <div class="feature-item @if(in_array($module, $plan->modules)) active @else inactive @endif">
+                                <span class="status-icon">
+                                    @if(in_array($module, $plan->modules)) ✔ @else ✖ @endif
+                                </span>
+                                <span>{{ __('permissions.' . $module) }}</span>
+                            </div>
+                        @endforeach
+                    </div>
 
-                        <h2 class="my-3 text-primary fw-bold">
-                            {{ @$settings->currency }} {{ $plan->price }}
-                        </h2>
-
-                        <small class="text-muted">/ {{ $plan->intval_name }}</small>
-
-                        <ul class="list-unstyled text-start mt-4">
-                            <li>✔ {{ __('Total parcel count') }} {{ $plan->parcel_count }}</li>
-
-                            @foreach ($allmodules as $module)
-                                <li>
-                                    @if(in_array($module, $plan->modules))
-                                        ✔
-                                    @else
-                                        ✖
-                                    @endif
-                                    {{ __('permissions.' . $module) }}
-                                </li>
-                            @endforeach
-                        </ul>
-
-                        <a href="{{ route('register') }}"
-                           class="btn btn-primary w-100 mt-3">
-                            Subscribe
+                    <!-- Card Footer: Action Button -->
+                    <div class="pricing-footer">
+                        <a href="{{ route('register') }}" class="btn btn-pricing">
+                            {{ __('levels.subscribe') ?? 'Subscribe' }}
                         </a>
-
                     </div>
 
                 </div>
             @endforeach
-
         </div>
+
     </div>
 </section>
+
+<!-- ===== Pricing CSS (Matching HTML Reference) ===== -->
+<style>
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        align-items: stretch;
+    }
+
+    .pricing-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 32px 28px;
+        display: flex;
+        flex-direction: column;
+        transition: transform .25s, box-shadow .25s, border-color .25s;
+        height: 100%;
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px -15px rgba(241, 90, 36, 0.15);
+        border-color: var(--orange);
+    }
+
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .plan-name {
+        font-family: 'Alexandria', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 16px;
+    }
+
+    .plan-price {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px;
+        color: var(--orange);
+        font-family: 'Alexandria', sans-serif;
+        font-weight: 800;
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .plan-price .currency {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .plan-cycle {
+        display: block;
+        margin-top: 8px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .pricing-features {
+        flex: 1; /* Pushes the button to the bottom for equal height cards */
+        margin-bottom: 24px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 0;
+        font-size: 0.92rem;
+        color: var(--ink-2);
+        border-bottom: 1px dashed rgba(234, 223, 214, 0.5);
+    }
+
+    .feature-item:last-child {
+        border-bottom: none;
+    }
+
+    /* Highlight the parcel count feature */
+    .feature-item.highlight {
+        font-weight: 600;
+        color: var(--orange-deep);
+        background: var(--orange-soft);
+        padding: 10px 12px;
+        border-radius: 8px;
+        border-bottom: none;
+        margin-bottom: 12px;
+    }
+
+    .status-icon {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: bold;
+    }
+
+    /* Active Module Styling */
+    .feature-item.active .status-icon {
+        background: var(--orange-soft);
+        color: var(--orange-deep);
+    }
+
+    /* Inactive Module Styling */
+    .feature-item.inactive {
+        color: var(--muted);
+        opacity: 0.7;
+    }
+
+    .feature-item.inactive .status-icon {
+        background: #f3f4f6;
+        color: #9ca3af;
+    }
+    
+    .feature-item.inactive span:last-child {
+        text-decoration: line-through;
+    }
+
+    .btn-pricing {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 24px;
+        font-size: 1rem;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 960px) {
+        .pricing-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 760px) {
+        .pricing-grid {
+            grid-template-columns: 1fr;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+    }
+</style>

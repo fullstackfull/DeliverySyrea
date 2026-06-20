@@ -8,9 +8,6 @@
                 <div class="col-lg-5">
                     <div class="card auth-boxs">
                         <div class="card-header text-center">
-                            <a href="{{ url('/') }}" class="navbar-brand">
-                                <img class="logo-img" src="{{ settings()->logo_image }}" class="logo" alt="logo">
-                            </a>
                             <span class="splash-description">Please enter your user information.</span>
                         </div>
                         <div class="card-body">
@@ -136,7 +133,7 @@
             </div>
             <div class="col-lg-7 footer-img">
                 <img class="img-responsive margin-t-20 " src="{{ static_asset('images/default/we-courier-process.png') }}"
-                    width="100%" />
+                    width="80%" />
             </div>
         </div>
     </div>
@@ -144,8 +141,34 @@
 @endsection
 @push('styles')    
 <style>
+    
     .login-dashboard-main-wrapper {
         padding-top: 10% !important;
+    }
+    .btn-primary {
+        background-color: #f15a24 !important;
+        border-color: #f15a24 !important;
+    }
+    
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:active {
+        background-color: #d94d1b !important;
+        border-color: #d94d1b !important;
+    }
+    .auth-boxs {
+        transform: translateX(60px); 
+        margin-top: 80px;          
+    }
+    
+.footer-link:hover,
+.footer-link:focus,
+.footer-link:active {
+    color: #f15a24 !important;
+}
+.footer-img {
+        margin-top: -100px; 
+        transform: translateX(60px);
     }
 </style>
 @endpush

@@ -126,11 +126,33 @@
         @endif
 
         @if (hasPermission('plans_read'))
-            <li class="nav-item ">
-                <a  class="nav-link {{ request()->is('super-admin/plan*') ? 'active' : '' }}"
-                    href="{{ route('plan.index') }}" ><i class="fa-solid fa-grip-vertical"></i>{{ __('menus.plans') }}</a>
-            </li>
-        @endif
+    <li class="nav-item">
+        <a class="nav-link {{ request()->is('super-admin/plan*', 'super-admin/merchant-plan*') ? 'active' : '' }}"
+            href="#" data-toggle="collapse" aria-expanded="false" data-target="#plans-submenu"
+            aria-controls="plans-submenu">
+            <i class="fa-solid fa-grip-vertical"></i>{{ __('menus.plans') }}
+        </a>
+        <div id="plans-submenu"
+            class="{{ request()->is('super-admin/plan*', 'super-admin/merchant-plan*') ? '' : 'collapse' }} submenu">
+            <ul class="nav flex-column">
+                
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('super-admin/plan*') ? 'active' : '' }}"
+                        href="{{ route('plan.index') }}">
+                        <i class="fa fa-building"></i>company plan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('super-admin/merchant-plan*') ? 'active' : '' }}"
+                        href="{{ route('merchant-plan.index') }}">
+                        <i class="fa fa-user-tie"></i> merchant plan 
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    </li>
+@endif
 
         @if (hasPermission('subscribe_read') == true)
             <li class="nav-item ">

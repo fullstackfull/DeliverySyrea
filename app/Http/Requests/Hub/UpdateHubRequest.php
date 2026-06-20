@@ -29,6 +29,8 @@ class UpdateHubRequest extends FormRequest
             'phone'   => ['required','numeric','digits_between:11,14'],
             'address' => ['required','string','max:191'],
             'status'  => ['nullable', 'in:0,1'], 
+            'hub_lat'  => ['nullable', 'numeric', 'between:-90,90'],
+            'hub_long' => ['nullable', 'numeric', 'between:-180,180'],
 
         ];
     }

@@ -22,6 +22,7 @@ use App\Http\Controllers\Backend\SmsSettingsController;
 use App\Http\Controllers\Backend\Superadmin\CompanyController;
 use App\Http\Controllers\Backend\Superadmin\MailSettingController;
 use App\Http\Controllers\Backend\Superadmin\PlanController;
+use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
 use App\Http\Controllers\Backend\SupportController;
 use App\Http\Controllers\Backend\UserController;
 use App\Http\Controllers\DashbordController;
@@ -130,6 +131,32 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
                         Route::get('/modules/{plan_id}',   'modulesView')->name('modules.view')->middleware('hasPermission:plans_read');
                     });
                 Route::get('/subscription/history', [PlanController::class, 'subscriptionHistory'])->name('subscription.history');
+                 // 2️⃣ Merchant Plans (للتجار - جديد)
+    Route::prefix('merchant-plan')
+        ->controller(MerchantPlaneController::class)
+        ->name('merchant-plan.')
+        ->group(function () {
+            Route::get('/',                'index')->name('index');
+            Route::get('/create',          'create')->name('create');
+            Route::post('/store',          'store')->name('store');
+            Route::get('/edit/{id}',       'edit')->name('edit');
+            Route::put('/update/{id}',     'update')->name('update');
+            Route::delete('/delete/{id}',  'destroy')->name('destroy');
+            Route::get('/subscription-history', 'subscriptionHistory')->name('subscription-history');
+        });
+
+    // 3️⃣ Merchant Subscription (للتجار - جديد)
+    Route::prefix('merchant-subscription')
+        ->controller(MerchantPlanController::class)
+        ->name('merchant-subscription.')
+        ->group(function () {
+            Route::get('/plans',           'subscription')->name('subscription');
+            Route::post('/payment',        'subscriptionPayment')->name('payment');
+            Route::get('/success',         'StripePaymentSuccess')->name('success');
+            Route::get('/cancel',          'StripePaymentCancel')->name('cancel');
+            Route::get('/current',         'currentSubscription')->name('current');
+        });
+
                 Route::prefix('company')
                     ->controller(CompanyController::class)
                     ->name('company.')

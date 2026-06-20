@@ -6,6 +6,8 @@ use App\Models\Backend\Superadmin\Plan;
 use App\Repositories\Role\RoleInterface;
 use Illuminate\Support\Facades\DB;  
 use App\Repositories\Superadmin\Plan\PlanInterface;
+use App\Models\MerchantPlan;
+
 class PlanRepository implements PlanInterface{
     protected $planModel,$roleRepo;
     public function __construct(Plan $planModel,RoleInterface $roleRepo){
@@ -64,7 +66,75 @@ class PlanRepository implements PlanInterface{
         return $this->planModel::destroy($id);
     }
  
-   
+   //new code
+   public function get1()
+{
+    return MerchantPlan::orderBy('id', 'desc')->paginate(10);
+}
+
+public function getActive1()
+{
+    return MerchantPlan::where('status', \App\Enums\Status::ACTIVE)->orderBy('id', 'desc')->get();
+}
+
+public function getFind1($id)
+{
+    return MerchantPlan::find($id);
+}
+
+public function store1($request)
+{
+    try {
+        $plan = new MerchantPlan();
+        $plan->name = $request->name;
+        $plan->parcel_count = $request->parcel_count;
+        $plan->deliveryman_count = $request->deliveryman_count;
+        $plan->days_count = $request->days_count;
+        $plan->price = $request->price;
+        $plan->description = $request->description;
+        $plan->status = $request->status;
+        $plan->save();
+
+        return true;
+    } catch (\Throwable $th) {
+        \Log::error('Merchant Plan Store Error', ['message' => $th->getMessage()]);
+        return false;
+    }
+}
+
+public function update1($id, $request)
+{
+    try {
+        $plan = MerchantPlan::find($id);
+        if (!$plan) {
+            return false;
+        }
+        
+        $plan->name = $request->name;
+        $plan->parcel_count = $request->parcel_count;
+        $plan->deliveryman_count = $request->deliveryman_count;
+        $plan->days_count = $request->days_count;
+        $plan->price = $request->price;
+        $plan->description = $request->description;
+        $plan->status = $request->status;
+        $plan->save();
+
+        return true;
+    } catch (\Throwable $th) {
+        \Log::error('Merchant Plan Update Error', ['message' => $th->getMessage()]);
+        return false;
+    }
+}
+
+public function delete1($id)
+{
+    try {
+        return MerchantPlan::destroy($id);
+    } catch (\Throwable $th) {
+        \Log::error('Merchant Plan Delete Error', ['message' => $th->getMessage()]);
+        return false;
+    }
+}
 
     
 

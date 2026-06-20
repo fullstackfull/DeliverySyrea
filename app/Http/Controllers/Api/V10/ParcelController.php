@@ -500,6 +500,31 @@ public function parcelAllStatus(Request $request)
     
     return response()->json($status);
 }
+public function parcelAllStatus1(Request $request)
+{
+    $status = [];
+        $companyType = Auth()->user()->company_type ?? null;
+    if ($companyType == \App\Enums\CompanyType::DELIVERY) {
+        $status[] = ['id' => ParcelStatus::PENDING, 'status' => __('parcelStatus.' . ParcelStatus::PENDING)];
+        $status[] = ['id' => ParcelStatus::DELIVERY_MAN_ASSIGN, 'status' => __('parcelStatus.' . ParcelStatus::DELIVERY_MAN_ASSIGN)];
+        $status[] = ['id' => ParcelStatus::DELIVERED, 'status' => __('parcelStatus.' . ParcelStatus::DELIVERED)];
+    } 
+    else {
+        $status[] = ['id' => ParcelStatus::PENDING, 'status' => __('parcelStatus.' . ParcelStatus::PENDING)];
+        $status[] = ['id' => ParcelStatus::PICKUP_ASSIGN, 'status' => __('parcelStatus.' . ParcelStatus::PICKUP_ASSIGN)];
+        $status[] = ['id' => ParcelStatus::PICKUP_RE_SCHEDULE, 'status' => __('parcelStatus.' . ParcelStatus::PICKUP_RE_SCHEDULE)];
+        $status[] = ['id' => ParcelStatus::RECEIVED_WAREHOUSE, 'status' => __('parcelStatus.' . ParcelStatus::RECEIVED_WAREHOUSE)];
+        $status[] = ['id' => ParcelStatus::TRANSFER_TO_HUB, 'status' => __('parcelStatus.' . ParcelStatus::TRANSFER_TO_HUB)];
+        $status[] = ['id' => ParcelStatus::DELIVERY_MAN_ASSIGN, 'status' => __('parcelStatus.' . ParcelStatus::DELIVERY_MAN_ASSIGN)];
+        $status[] = ['id' => ParcelStatus::DELIVERY_RE_SCHEDULE, 'status' => __('parcelStatus.' . ParcelStatus::DELIVERY_RE_SCHEDULE)];
+        $status[] = ['id' => ParcelStatus::RETURN_TO_COURIER, 'status' => __('parcelStatus.' . ParcelStatus::RETURN_TO_COURIER)];
+        $status[] = ['id' => ParcelStatus::PARTIAL_DELIVERED, 'status' => __('parcelStatus.' . ParcelStatus::PARTIAL_DELIVERED)];
+        $status[] = ['id' => ParcelStatus::DELIVERED, 'status' => __('parcelStatus.' . ParcelStatus::DELIVERED)];
+        $status[] = ['id' => ParcelStatus::RETURN_RECEIVED_BY_MERCHANT, 'status' => __('parcelStatus.' . ParcelStatus::RETURN_RECEIVED_BY_MERCHANT)];
+    }
+    
+    return response()->json($status);
+}
     //new code
 
 private function calculateDeliveryCharge(Request $request): ?array

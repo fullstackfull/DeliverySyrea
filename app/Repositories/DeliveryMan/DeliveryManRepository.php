@@ -240,8 +240,31 @@ class DeliveryManRepository implements DeliveryManInterface {
         $data['expense'] = $expense;
         return $data;
     }
+    // public function parcelPaymentLogs(){
+    //     return DeliverymanStatement::where('company_id',settings()->id)->orderByDesc('id')
+    //     ->where('delivery_man_id',Auth::user()->deliveryman->id)
+    //     ->where('type',StatementType::EXPENSE)->where('cash_collection',1)
+    //     ->select(['id','type','amount','date','note','created_at','updated_at'])->get();
+    // }
     public function parcelPaymentLogs(){
-        return DeliverymanStatement::where('company_id',settings()->id)->orderByDesc('id')->where('delivery_man_id',Auth::user()->deliveryman->id)->where('type',StatementType::EXPENSE)->where('cash_collection',1)->select(['id','type','amount','date','note','created_at','updated_at'])->get();
-    }
+    return DeliverymanStatement::where('deliveryman_statements.company_id', settings()->id)
+        ->orderByDesc('deliveryman_statements.id')
+        ->where('deliveryman_statements.delivery_man_id', Auth::user()->deliveryman->id)
+        ->where('deliveryman_statements.type', StatementType::EXPENSE)
+        ->where('deliveryman_statements.cash_collection', 1)
+        ->join('parcels', 'parcels.id', '=', 'deliveryman_statements.parcel_id')
+        ->select([
+            'deliveryman_statements.id',
+            'deliveryman_statements.type',
+            'deliveryman_statements.amount',
+            'deliveryman_statements.date',
+            'deliveryman_statements.note',
+            'deliveryman_statements.created_at',
+            'deliveryman_statements.updated_at',
+            'parcels.cod_amount2',
+            'parcels.is_amount_collected'
+        ])
+        ->get();
+}
 
 }

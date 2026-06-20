@@ -352,7 +352,40 @@ public function store1(StoreRequest $request)
         Toastr::success(__('parcel.update_msg'),__('message.success'));
         return redirect()->route('parcel.index');
     }
+    public function statusUpdate1($id, Request $request)
+{
+    try {
+        $status_id = $request->status_id;
+        if (!$status_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'يجب تحديد حالة الطرد'
+            ], 422);
+        }
 
+        $result = $this->repo->statusUpdate($id, $status_id);
+
+        if ($result) {
+            return response()->json([
+                'success' => true,
+                'message' => __('parcel.update_msg'),
+                'data'    => $this->repo->get($id)
+            ], 200);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => __('parcel.error_msg')
+        ], 500);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success'       => false,
+            'message'       => 'حدث خطأ أثناء تحديث حالة الطرد',
+            'error_details' => config('app.debug') ? $e->getMessage() : null
+        ], 500);
+    }
+}
     /**
      * Update the specified resource in storage.
      *

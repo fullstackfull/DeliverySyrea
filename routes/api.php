@@ -188,6 +188,7 @@ Route::prefix('v10')->group(function() {
             Route::post('/profileMar',                                       [company::class, 'update']);
             Route::post('/profile/passwordMar',                               [company::class, 'updatePassword']);
             Route::post('/refreshTokenMar',                                   [company::class, 'refreshToken']);
+            Route::post('/DashboardCompany',                                   [company::class, 'DashboardCompany']);
 
             //2.Hub
             Route::get('/hubsMar',                                            [HubApiController::class, 'index']);             
@@ -205,7 +206,7 @@ Route::prefix('v10')->group(function() {
             Route::delete('/merchantMar/{id}',                                [MarchantApiController::class, 'destroy']);
             Route::get('/merchantMar/{id}/change-status',                     [MarchantApiController::class, 'changeStatus']);
 
-            //4.Wallet
+            //4.WalletParcelController1
             Route::get('/walletsMar',                                                [WalletApiController::class, 'requestIndex']);
             Route::post('/walletMar/recharge',                                       [WalletApiController::class, 'adminstore']);
             Route::post('/walletMar/approve/{id}',                                    [WalletApiController::class, 'approve']);
@@ -214,10 +215,14 @@ Route::prefix('v10')->group(function() {
             
             //5.parcel
 
-                  Route::get('new/parcel/index',                          [ParcelController1::class, 'index1'])->name('api.parcel.index');
-                        Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('api.parcel.create');
-                        Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('api.parcel.store');
-        
+            Route::get('new/parcel/index',                          [ParcelController1::class, 'index1'])->name('api.parcel.index');
+            Route::get('new/parcel/create',                         [ParcelController1::class, 'create1'])->name('api.parcel.create');
+            Route::post('new/parcel/store',                         [ParcelController1::class, 'store1'])->name('api.parcel.store');
+            Route::post('new/parcel/update/{id}',                         [ParcelController1::class, 'update1'])->name('api.parcel.update1');
+            Route::post('new/parcel/status-update/{id}', [ParcelController1::class, 'statusUpdate1']);
+            Route::get('new/parcel/statusByType', [ParcelController::class, 'parcelAllStatus1']);
+
+
         //6.DelivaryMan
             Route::get('deliverymanMar',                                            [DeliverymanApiController::class, 'index']);
             Route::get('deliverymanMar/filter',                                     [DeliverymanApiController::class, 'filter']);

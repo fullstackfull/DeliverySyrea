@@ -27,6 +27,8 @@ class StoreHubRequest extends FormRequest
             'name'    => ['required','string','unique:hubs','max:191'],
             'phone'   => ['required','numeric','digits_between:11,14'],
             'address' => ['required','string','max:191'],
+            'hub_lat'  => ['nullable', 'numeric', 'between:-90,90'],
+            'hub_long' => ['nullable', 'numeric', 'between:-180,180'],
         ];
     }
 }
