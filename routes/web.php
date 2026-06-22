@@ -118,6 +118,7 @@ use Stancl\Tenancy\Database\Models\Domain;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
 
 Route::get('/test-token', function () {
     $credentialsFilePath = storage_path('app/firebase-credentials.json');
@@ -207,7 +208,9 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
             InitializeTenancyByDomain::class,
             CompanyActivationMiddleware::class
         ])->group(function () {
-
+Route::post('/super-admin/merchant-plan/subscribe/{merchant_id}', 
+    [App\Http\Controllers\Backend\Superadmin\MerchantPlaneController::class, 'subscribeMerchant']
+)->name('merchant-plan.subscribe');
             Auth::routes();
             //frontend
             Route::controller(FrontendController::class)->group(function () {
@@ -248,6 +251,17 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
                 Route::any('/subscription/cancel',   [PlanController::class, 'StripePaymentCancel'])->name('subscription.cancel');
 
                 Route::get('/admin/subscription/history',  [PlanController::class, 'subscriptionHistory'])->name('admin.subscription.history');
+                Route::prefix('merchant-subscription')
+    ->controller(MerchantPlaneController::class)
+    ->name('merchant-subscription.')
+    ->group(function () {
+        Route::get('/plans',           'subscription')->name('subscription');
+        Route::post('/payment',        'subscriptionPayment')->name('payment');
+        Route::get('/success',         'StripePaymentSuccess')->name('success');
+        Route::get('/cancel',          'StripePaymentCancel')->name('cancel');
+        Route::get('/current',         'currentSubscription')->name('current');
+        Route::get('/history',         'subscriptionHistory')->name('history'); // ✅ أضف هذا السطر
+    });
                 Route::group(['middleware' => ['subscriptionCheck', 'XSS']], function () {
                     // Route::get('/home',[HomeController::class, 'index'])->name('home');
                     //Admin Dashbord Controller

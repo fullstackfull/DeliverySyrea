@@ -13,6 +13,7 @@ use App\Repositories\Superadmin\Plan\PlanInterface;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use App\Models\Merchant_subscription;
 class MerchantPlaneController extends Controller
 {
    protected $repo;
@@ -21,27 +22,16 @@ class MerchantPlaneController extends Controller
     {
         $this->repo = $repo;
     }
-
-    /**
-     * عرض قائمة باقات الميرشنت
-     */
     public function index()
     {
         $plans = $this->repo->get1();
         return view('backend.super-admin.merchant-plan.index', compact('plans'));
     }
-
-    /**
-     * عرض نموذج إنشاء باقة جديدة
-     */
     public function create()
     {
         return view('backend.super-admin.merchant-plan.create');
     }
 
-    /**
-     * حفظ باقة جديدة
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -61,10 +51,6 @@ class MerchantPlaneController extends Controller
             return redirect()->back()->withInput();
         }
     }
-
-    /**
-     * عرض نموذج تعديل باقة
-     */
     public function edit($id)
     {
         $plan = $this->repo->getFind1($id);
@@ -74,9 +60,7 @@ class MerchantPlaneController extends Controller
         return view('backend.super-admin.merchant-plan.edit', compact('plan'));
     }
 
-    /**
-     * تحديث باقة
-     */
+    
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -97,9 +81,7 @@ class MerchantPlaneController extends Controller
         }
     }
 
-    /**
-     * حذف باقة
-     */
+    
     public function destroy($id)
     {
         if ($this->repo->delete1($id)) {
@@ -111,37 +93,31 @@ class MerchantPlaneController extends Controller
         }
     }
 
-    /**
-     * عرض الباقات المتاحة للميرشنت (صفحة الاشتراك)
-     */
+    
     public function subscription()
     {
         $plans = $this->repo->getActive1();
-        return view('backend.merchant-subscription.subscription', compact('plans'));
+        return view('backend.merchant_panel.subscription.subscription', compact('plans'));
     }
 
-    /**
-     * عرض سجل اشتراكات الميرشنت
-     */
-    public function subscriptionHistory(Request $request)
-    {
-        $subscriptions = MerchantSubscription::with(['user', 'plan'])
-            ->where(function ($query) use ($request) {
-                if ($request->user_id) {
-                    $query->where('user_id', $request->user_id);
-                }
-            })
-            ->orderBy('id', 'desc')
-            ->paginate(10);
+   public function subscriptionHistory(Request $request)
+   {
+    $subscriptions = Merchant_subscription::with(['user', 'plan'])
+        ->where('user_id', auth()->id()) 
+        ->where(function ($query) use ($request) {
+            if ($request->user_id) {
+                $query->where('user_id', $request->user_id);
+            }
+        })
+        ->orderBy('id', 'desc')
+        ->paginate(10);
 
-        $merchants = User::where('user_type', \App\Enums\UserType::MERCHANT)->get();
+    $merchants = User::where('user_type', \App\Enums\UserType::MERCHANT)->get();
 
-        return view('backend.merchant-subscription.subscription-history', compact('subscriptions', 'request', 'merchants'));
-    }
+    return view('backend.merchant_panel.subscription.subscription-history', compact('subscriptions', 'request', 'merchants'));
+}
 
-    /**
-     * معالجة الدفع عبر Stripe للميرشنت
-     */
+    //لم استخدمهم بعد سيستخدمو في اشتراك السترايب
     public function subscriptionPayment(Request $request)
     {
         // التحقق من وجود مفتاح Stripe
@@ -307,4 +283,63 @@ class MerchantPlaneController extends Controller
 
         return view('backend.merchant-subscription.current', compact('subscription'));
     }
+   ///////////////////////////////////////////////
+public function subscribeMerchant(Request $request, $merchant_id)
+{
+    $request->validate([
+        'plan_id' => 'required|exists:merchant_plans,id',
+        'start_date' => 'required|date',
+        'expired_date' => 'required|date|after:start_date',
+    ]);
+
+    try {
+        $currentUser = auth()->user();
+                if (!in_array($currentUser->user_type, [\App\Enums\UserType::SUPER_ADMIN, \App\Enums\UserType::ADMIN])) {
+            Toastr::error('You are not authorized to subscribe to the package.', 'error');
+            return redirect()->back();
+        }
+
+        $merchantQuery = User::where('id', $merchant_id)
+            ->where('user_type', \App\Enums\UserType::MERCHANT);
+
+        if ($currentUser->user_type == \App\Enums\UserType::ADMIN) {
+            $merchantQuery->where('company_id', $currentUser->company_id);
+        }
+
+        $merchant = $merchantQuery->first();
+
+        if (!$merchant) {
+            Toastr::error('The merchant is not present or is not affiliated with your company.', 'errror');
+            return redirect()->back();
+        }
+
+        $plan = \App\Models\MerchantPlan::find($request->plan_id);
+        if (!$plan || $plan->status != 1) {
+            Toastr::error('The package is not available or is not activated.', 'error');
+            return redirect()->back();
+        }
+
+        \App\Models\Merchant_subscription::where('user_id', $merchant->id);
+        $subscription = new \App\Models\Merchant_subscription();
+        $subscription->user_id = $merchant->id;
+        $subscription->merchant_plan_id = $request->plan_id;
+        $subscription->start_date = $request->start_date;
+        $subscription->expired_date = $request->expired_date;
+        $subscription->save();
+
+        Toastr::success('"The merchant is subscribed"' . $merchant->name . '" With the package "' . $plan->name . '" Successfully', 'Successfully');
+        return redirect()->route('merchant.index');
+
+    } catch (\Exception $e) {
+        \Log::error('Merchant Subscription Error', [
+            'merchant_id' => $merchant_id,
+            'plan_id' => $request->plan_id,
+            'user_id' => auth()->id(),
+            'user_type' => auth()->user()->user_type,
+            'error' => $e->getMessage(),
+        ]);
+        Toastr::error('The merchant failed to subscribe to the package: ' . $e->getMessage(), 'error');
+        return redirect()->back();
+    }
+}
 }

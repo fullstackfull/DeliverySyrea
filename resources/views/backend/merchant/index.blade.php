@@ -53,6 +53,7 @@
                                     <th>{{ __('levels.status') }}</th>
                                     <th>{{ __('levels.wallet_activation') }}</th>
                                     <th>{{ __('levels.current_balance') }}</th>
+                                    <th style="background-color: #ff9800; color: white;">اشتراك بباقة</th>
                                     @if(
                                         hasPermission('merchant_view') == true ||
                                         hasPermission('merchant_update') == true ||
@@ -103,7 +104,19 @@
     @else
         {{settings()->currency}}{{$merchant->current_balance}}
     @endif
-</td>                                    @if(
+</td> 
+{{-- ✅ عمود زر الاشتراك بباقة --}}
+<td style="text-align: center; vertical-align: middle;">
+    <button type="button" 
+            class="btn btn-warning plan-subscribe-btn" 
+            data-merchant-id="{{ $merchant->user_id }}"
+            data-merchant-name="{{ $merchant->user->name }}"
+            data-toggle="modal" 
+            data-target="#planSubscribeModal"
+            style="background-color: #ff9800; color: white; font-weight: bold;">
+        <i class="fa fa-star"></i> اشتراك بباقة
+    </button>
+</td>                                   @if(
                                         hasPermission('merchant_view') == true ||
                                         hasPermission('merchant_update') == true ||
                                         hasPermission('merchant_delete') == true ||
@@ -173,8 +186,7 @@
 {{-- ============================================================ --}}
 {{-- Modal شحن المحفظة — يظهر فقط لـ user_type == 6            --}}
 {{-- ============================================================ --}}
-@if( auth()->check() && auth()->user()->user_type == 6 )
-<div class="modal fade" id="walletChargeModal" tabindex="-1" role="dialog" aria-labelledby="walletChargeModalLabel" aria-hidden="true">
+@if( auth()->check() && (auth()->user()->user_type == 6 || auth()->user()->user_type == 1) )<div class="modal fade" id="walletChargeModal" tabindex="-1" role="dialog" aria-labelledby="walletChargeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
 
@@ -259,16 +271,76 @@
 </div>
 @endif
 {{-- ============================================================ --}}
+{{-- ============================================================ --}}
+{{-- Modal الاشتراك بباقة                                        --}}
+{{-- ============================================================ --}}
+<div class="modal fade" id="planSubscribeModal" tabindex="-1" role="dialog" aria-labelledby="planSubscribeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
 
+            <div class="modal-header">
+                <h5 class="modal-title" id="planSubscribeModalLabel">
+                    <i class="fa fa-star mr-2"></i> اشتراك التاجر بباقة
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form id="planSubscribeForm" action="" method="POST">
+                @csrf
+                <input type="hidden" name="merchant_id" id="planMerchantId">
+
+                <div class="modal-body">
+
+                    <div class="form-group">
+                        <label class="font-weight-bold">التاجر</label>
+                        <p id="planMerchantName" class="form-control-plaintext text-primary font-weight-bold"></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="planId" class="font-weight-bold">
+                            اختر الباقة <span class="text-danger">*</span>
+                        </label>
+                        <select name="plan_id" id="planId" class="form-control" required>
+                            <option value="">-- اختر باقة --</option>
+                            @foreach(\App\Models\MerchantPlan::where('status', 1)->get() as $plan)
+                                <option value="{{ $plan->id }}" data-days="{{ $plan->days_count }}" data-price="{{ $plan->price }}">
+                                    {{ $plan->name }} - {{ settings()->currency }}{{ $plan->price }} ({{ $plan->days_count }} يوم)
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate" class="font-weight-bold">تاريخ البداية</label>
+                        <input type="date" name="start_date" id="startDate" class="form-control" value="{{ date('Y-m-d') }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expiredDate" class="font-weight-bold">تاريخ الانتهاء</label>
+                        <input type="date" name="expired_date" id="expiredDate" class="form-control" readonly>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-success">تأكيد الاشتراك</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
 @endsection()
 
 @push('scripts')
 <script src="{{ static_asset('backend/js/parcel/parcel-search.js') }}"></script>
 
+{{-- ✅ JavaScript لشحن المحفظة - فقط للسوبر أدمن --}}
 @if( auth()->check() && auth()->user()->user_type == 6 )
 <script>
-    
-    // عند النقر على أي زر "شحن المحفظة"، نمرر بيانات الميرشنت للـ modal
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.wallet-charge-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -276,10 +348,8 @@
                 var merchantName = this.getAttribute('data-merchant-name');
 
                 document.getElementById('walletMerchantId').value = merchantId;
-             
                 document.getElementById('walletMerchantName').textContent = merchantName;
-document.getElementById('walletChargeForm').action = '/merchant/charge/' + merchantId;
-                // إعادة تصفير الحقول في كل مرة
+                document.getElementById('walletChargeForm').action = '/merchant/charge/' + merchantId;
                 document.getElementById('walletAmount').value           = '';
                 document.getElementById('walletTransactionType').value  = 'credit';
                 document.getElementById('walletNote').value             = '';
@@ -288,4 +358,51 @@ document.getElementById('walletChargeForm').action = '/merchant/charge/' + merch
     });
 </script>
 @endif
+
+{{-- ✅ JavaScript لزر الاشتراك بباقة - يعمل للجميع (سوبر أدمن + أدمن) --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // عند النقر على زر "اشتراك بباقة"
+        document.querySelectorAll('.plan-subscribe-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var merchantId = this.getAttribute('data-merchant-id');
+                var merchantName = this.getAttribute('data-merchant-name');
+
+                document.getElementById('planMerchantId').value = merchantId;
+                document.getElementById('planMerchantName').textContent = merchantName;
+                document.getElementById('planSubscribeForm').action = '/super-admin/merchant-plan/subscribe/' + merchantId;
+                
+                document.getElementById('planId').value = '';
+                document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('expiredDate').value = '';
+            });
+        });
+
+        // عند تغيير الباقة، احسب تاريخ الانتهاء تلقائياً
+        document.getElementById('planId').addEventListener('change', function () {
+            var selectedOption = this.options[this.selectedIndex];
+            var days = selectedOption.getAttribute('data-days');
+            var startDate = document.getElementById('startDate').value;
+            
+            if (days && startDate) {
+                var start = new Date(startDate);
+                start.setDate(start.getDate() + parseInt(days));
+                document.getElementById('expiredDate').value = start.toISOString().split('T')[0];
+            }
+        });
+
+        // عند تغيير تاريخ البداية، أعد حساب تاريخ الانتهاء
+        document.getElementById('startDate').addEventListener('change', function () {
+            var planSelect = document.getElementById('planId');
+            var selectedOption = planSelect.options[planSelect.selectedIndex];
+            var days = selectedOption.getAttribute('data-days');
+            
+            if (days && this.value) {
+                var start = new Date(this.value);
+                start.setDate(start.getDate() + parseInt(days));
+                document.getElementById('expiredDate').value = start.toISOString().split('T')[0];
+            }
+        });
+    });
+</script>
 @endpush

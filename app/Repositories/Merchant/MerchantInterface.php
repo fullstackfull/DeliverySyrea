@@ -4,6 +4,7 @@ namespace App\Repositories\Merchant;
 interface MerchantInterface {
 
     public function all();
+    public function all1();
     public function merchantIdlist();
     public function all_hubs();
     public function get($id);

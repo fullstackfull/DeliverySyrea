@@ -22,7 +22,6 @@ use App\Http\Controllers\Backend\SmsSettingsController;
 use App\Http\Controllers\Backend\Superadmin\CompanyController;
 use App\Http\Controllers\Backend\Superadmin\MailSettingController;
 use App\Http\Controllers\Backend\Superadmin\PlanController;
-use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
 use App\Http\Controllers\Backend\SupportController;
 use App\Http\Controllers\Backend\UserController;
 use App\Http\Controllers\DashbordController;
@@ -34,6 +33,8 @@ use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Database\Models\Domain;
 use App\Http\Controllers\Backend\HubController;
 use App\Http\Controllers\Backend\MerchantController;
+use App\Http\Controllers\Backend\HubInChargeController;
+use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
 Route::middleware(['XSS', 'IsInstalled'])->group(function () {
 
     $domain = false;
@@ -143,19 +144,10 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
             Route::put('/update/{id}',     'update')->name('update');
             Route::delete('/delete/{id}',  'destroy')->name('destroy');
             Route::get('/subscription-history', 'subscriptionHistory')->name('subscription-history');
+            Route::post('/subscribe/{merchant_id}', 'subscribeMerchant')->name('subscribe');
         });
 
-    // 3️⃣ Merchant Subscription (للتجار - جديد)
-    Route::prefix('merchant-subscription')
-        ->controller(MerchantPlanController::class)
-        ->name('merchant-subscription.')
-        ->group(function () {
-            Route::get('/plans',           'subscription')->name('subscription');
-            Route::post('/payment',        'subscriptionPayment')->name('payment');
-            Route::get('/success',         'StripePaymentSuccess')->name('success');
-            Route::get('/cancel',          'StripePaymentCancel')->name('cancel');
-            Route::get('/current',         'currentSubscription')->name('current');
-        });
+
 
                 Route::prefix('company')
                     ->controller(CompanyController::class)
@@ -171,7 +163,6 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
                         Route::post('/subscription/switch/store', 'switchSubscriptionStore')->name('subscription.switch.store')->middleware('hasPermission:company_subscribe');
                     });
             });
-
 
             Route::group(['prefix' => 'admin'], function () {
 

@@ -59,12 +59,17 @@ public function charge(WalletChargeRequest $request, int $id)
 
 
 
-    public function index()
-    {
-       
+   public function index()
+{
+    // إذا كان المستخدم سوبر أدمن (user_type = 6)
+    if (auth()->check() && auth()->user()->user_type == 6) {
+        $merchants = $this->repo->all1();
+    } else {
         $merchants = $this->repo->all();
-        return view('backend.merchant.index',compact('merchants'));
     }
+    
+    return view('backend.merchant.index', compact('merchants'));
+}
 
     /**
      * Show the form for creating a new resource.

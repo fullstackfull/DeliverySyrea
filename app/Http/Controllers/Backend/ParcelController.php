@@ -352,18 +352,46 @@ public function store1(StoreRequest $request)
         Toastr::success(__('parcel.update_msg'),__('message.success'));
         return redirect()->route('parcel.index');
     }
-    public function statusUpdate1($id, Request $request)
+
+public function statusUpdate1($id, Request $request)
 {
     try {
-        $status_id = $request->status_id;
+        $status_id       = $request->status_id;
+        $delivery_man_id = $request->delivery_man_id;
         if (!$status_id) {
             return response()->json([
                 'success' => false,
-                'message' => 'يجب تحديد حالة الطرد'
+                'message' => 'The status of the package must be specified'
             ], 422);
         }
+        $requiredDeliveryManStatuses = [
+            ParcelStatus::DELIVERY_MAN_ASSIGN,  
+            ParcelStatus::DELIVERED,            
+        ];
 
-        $result = $this->repo->statusUpdate($id, $status_id);
+        if (in_array($status_id, $requiredDeliveryManStatuses)) {
+            if (!$delivery_man_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A delivery representative must be designated for this case.'
+                ], 422);
+            }
+            $companyId = auth()->user()->company_id;
+            $deliveryManExists = User::where('id', $delivery_man_id)
+                ->where('company_id', $companyId)
+                ->where('status', Status::ACTIVE)
+                ->where('user_type', UserType::DELIVERYMAN)
+                ->exists();
+
+            if (!$deliveryManExists) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The delivery representative is not available or does not belong to your company.'
+                ], 404);
+            }
+        }
+
+        $result = $this->repo->statusUpdate1($id, $status_id, $delivery_man_id);
 
         if ($result) {
             return response()->json([
@@ -381,7 +409,7 @@ public function store1(StoreRequest $request)
     } catch (\Exception $e) {
         return response()->json([
             'success'       => false,
-            'message'       => 'حدث خطأ أثناء تحديث حالة الطرد',
+            'message'       => 'An error occurred while updating the parcel status.',
             'error_details' => config('app.debug') ? $e->getMessage() : null
         ], 500);
     }
@@ -650,46 +678,97 @@ public function store1(StoreRequest $request)
     }
 
 
+    // public function deliverymanSearch(Request $request){
+
+    //     $search = $request->search;
+    //     if($request->single){
+    //         $deliveryMan  = ParcelEvent::where([
+    //                 'parcel_id'=>$request->parcel_id,
+    //                 'parcel_status'=>$request->status
+    //             ])->first();
+
+    //         if(isset($deliveryMan->deliveryMan) && !blank($deliveryMan->deliveryMan)){
+    //             $response = '<option value="'.$deliveryMan->delivery_man_id.'" selected> '.$deliveryMan->deliveryMan->user->name.'</option>';
+
+    //         }else {
+    //             $response = '<option value="'.$deliveryMan->pickup_man_id.'" selected> '.$deliveryMan->pickupman->user->name.'</option>';
+
+    //         }
+    //         return $response;
+    //     }else{
+    //         if($search == ''){
+    //             $deliverymans = [];
+    //         }else{
+    //             $deliverymans = User::companywise()->where('status',Status::ACTIVE)
+    //                                   ->orderby('name','asc')
+    //                                   ->select('id','name')
+    //                                   ->where('name', 'like', '%' .$search . '%')
+    //                                   ->where('user_type',UserType::DELIVERYMAN)->limit(10)->get();
+    //         }
+    //         $response=[];
+
+    //         foreach($deliverymans as $deliveryman){
+    //             $response[] = array(
+    //                 "id"  => $deliveryman->deliveryman->id,
+    //                 "text"=> $deliveryman->name,
+    //             );
+    //         }
+    //         return response()->json($response);
+    //     }
+
+
+    // }
     public function deliverymanSearch(Request $request){
+    $search = $request->search;
+    
+    if($request->single){
+        $deliveryMan  = ParcelEvent::where([
+                'parcel_id'=>$request->parcel_id,
+                'parcel_status'=>$request->status
+            ])->first();
 
-        $search = $request->search;
-        if($request->single){
-            $deliveryMan  = ParcelEvent::where([
-                    'parcel_id'=>$request->parcel_id,
-                    'parcel_status'=>$request->status
-                ])->first();
-
-            if(isset($deliveryMan->deliveryMan) && !blank($deliveryMan->deliveryMan)){
-                $response = '<option value="'.$deliveryMan->delivery_man_id.'" selected> '.$deliveryMan->deliveryMan->user->name.'</option>';
-
-            }else {
-                $response = '<option value="'.$deliveryMan->pickup_man_id.'" selected> '.$deliveryMan->pickupman->user->name.'</option>';
-
-            }
-            return $response;
-        }else{
-            if($search == ''){
-                $deliverymans = [];
-            }else{
-                $deliverymans = User::companywise()->where('status',Status::ACTIVE)
+        if(isset($deliveryMan->deliveryMan) && !blank($deliveryMan->deliveryMan)){
+            $response = '<option value="'.$deliveryMan->delivery_man_id.'" selected> '.$deliveryMan->deliveryMan->user->name.'</option>';
+        }else {
+            $response = '<option value="'.$deliveryMan->pickup_man_id.'" selected> '.$deliveryMan->pickupman->user->name.'</option>';
+        }
+        return $response;
+        
+    } else {
+        if($search == ''){
+            $deliverymans = [];
+        } else {
+            $deliverymans = User::companywise()->where('status',Status::ACTIVE)
                                       ->orderby('name','asc')
                                       ->select('id','name')
                                       ->where('name', 'like', '%' .$search . '%')
                                       ->where('user_type',UserType::DELIVERYMAN)->limit(10)->get();
-            }
-            $response=[];
+        }
+        
+        $response = [];
 
-            foreach($deliverymans as $deliveryman){
+        foreach($deliverymans as $deliveryman){
+            $deliveryManId = $deliveryman->deliveryman->id ?? $deliveryman->id;
+                        $pendingParcelsCount = ParcelEvent::where('delivery_man_id', $deliveryManId)
+                ->whereHas('parcel', function($query) {
+                    $query->whereIn('status', [
+                        ParcelStatus::DELIVERY_MAN_ASSIGN,
+                        ParcelStatus::DELIVERY_RE_SCHEDULE,
+                    ]);
+                })
+                ->distinct('parcel_id') 
+                ->count('parcel_id');
+             if($pendingParcelsCount < 5) {
                 $response[] = array(
-                    "id"  => $deliveryman->deliveryman->id,
-                    "text"=> $deliveryman->name,
+                    "id"  => $deliveryManId,
+                    "text"=> $deliveryman->name . ' (' . $pendingParcelsCount . ' Package not received)',
                 );
             }
-            return response()->json($response);
         }
-
-
+        
+        return response()->json($response);
     }
+}
 
     //parcel search in recived by hub
     public function parcelRecivedByHubSearch(Request $request){
@@ -1734,6 +1813,63 @@ public function store1(StoreRequest $request)
         $parcelevents   = $this->repo->parcelEvents($id);
         return view('backend.parcel.parcel-delivered-info', compact('parcel','parcelevents'));
     }
+public function getdeliveryman(Request $request){
+    $search    = $request->search;
+    $status    = $request->status;
+    $companyId = auth()->user()->company_id;
+    if ($status == ParcelStatus::DELIVERY_MAN_ASSIGN) {
+                $query = User::where('company_id', $companyId)
+                     ->where('status', Status::ACTIVE)
+                     ->where('user_type', UserType::DELIVERYMAN)
+                     ->orderby('name','asc')
+                     ->select('id','name');
+
+        if($search != ''){
+            $query->where('name', 'like', '%' .$search . '%');
+        }
+
+        $deliverymans = $query->limit(10)->get();
+
+        $response = [];
+        foreach($deliverymans as $deliveryman){
+            $response[] = array(
+                "id"   => $deliveryman->id,  
+                "text" => $deliveryman->name,
+            );
+        }
+        return response()->json($response);
+    }
+    elseif ($status) {
+        $query = User::where('company_id', $companyId)
+                     ->where('status', Status::ACTIVE)
+                     ->where('user_type', UserType::DELIVERYMAN)
+                     ->whereHas('deliveryman.parcelEvents', function($q) use ($status){
+                         $q->where('parcel_status', $status);
+                     })
+                     ->orderby('name','asc')
+                     ->select('id','name');
+
+        if($search != ''){
+            $query->where('name', 'like', '%' .$search . '%');
+        }
+
+        $deliverymans = $query->limit(10)->get();
+
+        $response = [];
+        foreach($deliverymans as $deliveryman){
+            $response[] = array(
+                "id"   => $deliveryman->id,  
+                "text" => $deliveryman->name,
+            );
+        }
+        return response()->json($response);
+    }
+
+    return response()->json([
+        'success' => false,
+        'message' => 'Status is required'
+    ], 400);
+}
 
 }
 

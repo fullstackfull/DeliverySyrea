@@ -44,6 +44,11 @@
                     <div class="col-sm-12 " style="overflow: hidden">
                         <span  style="float: left">
                             <font style="font-weight: bold">{{ __('parcel.delivery_man') }} :</font>  <small>{{ @$deliveryman->user->name }}</small>
+                             @if(isset($totalParcelsWithDm))
+        <small style="background: #ffc107; color: #000; padding: 3px 10px; border-radius: 4px; margin-right: 8px; font-weight: bold;">
+            📦 إجمالي الطرود بحوزته: {{ $totalParcelsWithDm }}
+        </small>
+    @endif
                         </span>
                         <span style="float: right" > <font style="font-weight: bold">Date :</font>  {{ dateFormat(date('Y-m-d')) }}</span>
                     </div>

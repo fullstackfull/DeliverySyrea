@@ -15,6 +15,13 @@ use App\Http\Resources\DeveloperSeries\UserResource;
 use App\Http\Requests\Profile\UpdateRequest;
 use App\Http\Requests\Profile\UpdatePasswordRequest;
 use App\Models\Backend\Parcel;
+use App\Models\Backend\Merchant;
+use App\Models\Backend\Hub;
+use App\Models\Backend\Deliveryman;
+use App\Models\Backend\MerchantShops;
+use App\Enums\ParcelStatus;
+use Carbon\Carbon;
+
 class company extends Controller
 {
     protected $repo;
@@ -282,45 +289,114 @@ class company extends Controller
             ], 500);
         }
     }
-        public function DashboardCompany(Request $request)
-    {
-        try {
-            // 1. جلب المستخدم المسجل دخوله حالياً
-            $user = $request->user();
-            
-            if (!$user) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'غير مصرح، يرجى تسجيل الدخول أولاً'
-                ], 401);
-            }
-
-            // 2. التأكد من أن المستخدم مرتبط بشركة
-            if (!$user->company_id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'لا توجد شركة مرتبطة بهذا الحساب'
-                ], 404);
-            }
-
-            // 3. جلب العدد الإجمالي للطرود التابعة لهذه الشركة فقط
-            $totalParcels = Parcel::where('company_id', $user->company_id)->count();
-
-            // 4. إرجاع النتيجة بتنسيق JSON متوافق مع باقي الدوال في الكلاس
-            return response()->json([
-                'success' => true,
-                'message' => 'تم جلب إجمالي الطرود بنجاح',
-                'data' => [
-                    'total_parcels' => $totalParcels
-                ]
-            ], 200);
-
-        } catch (\Exception $e) {
+       public function DashboardCompany(Request $request)
+{
+    try {
+        $user = $request->user();
+        
+        if (!$user) {
             return response()->json([
                 'success' => false,
-                'message' => 'حدث خطأ أثناء جلب بيانات لوحة التحكم',
-                'error' => config('app.debug') ? $e->getMessage() : null
-            ], 500);
+                'message' => 'Please log in first'
+            ], 401);
         }
+
+        if (!$user->company_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No company is associated with this account.'
+            ], 404);
+        }
+
+        $companyId = $user->company_id;
+        $today = Carbon::today();
+        $thisMonth = Carbon::now()->startOfMonth();
+
+        $totalParcels = Parcel::where('company_id', $companyId)->count();
+        
+        $todayParcels = Parcel::where('company_id', $companyId)
+            ->whereDate('created_at', $today)
+            ->count();
+        
+        $thisMonthParcels = Parcel::where('company_id', $companyId)
+            ->where('created_at', '>=', $thisMonth)
+            ->count();
+
+        $totalMerchants = Parcel::where('company_id', $companyId)
+            ->distinct('merchant_id')
+            ->count('merchant_id');
+
+        $totalHubs = Hub::where('company_id', $companyId)->count();
+        $totalDeliveryMen = Deliveryman::where('company_id', $companyId)->count();
+        $pendingParcels = Parcel::where('company_id', $companyId)
+            ->where('status', ParcelStatus::PENDING)
+            ->count();
+        
+        $deliveredParcels = Parcel::where('company_id', $companyId)
+            ->whereIn('status', [
+                ParcelStatus::DELIVERED,
+                ParcelStatus::DELIVER,
+                ParcelStatus::PARTIAL_DELIVERED
+            ])
+            ->count();
+        
+        $returnedParcels = Parcel::where('company_id', $companyId)
+            ->whereIn('status', [
+                ParcelStatus::RETURNED_MERCHANT,
+                ParcelStatus::RETURN_RECEIVED_BY_MERCHANT,
+                ParcelStatus::RETURN_WAREHOUSE
+            ])
+            ->count();
+        
+        $inTransitParcels = Parcel::where('company_id', $companyId)
+            ->whereIn('status', [
+                ParcelStatus::PICKUP_ASSIGN,
+                ParcelStatus::RECEIVED_WAREHOUSE,
+                ParcelStatus::DELIVERY_MAN_ASSIGN,
+                ParcelStatus::TRANSFER_TO_HUB,
+                ParcelStatus::RECEIVED_BY_HUB
+            ])
+            ->count();
+
+        $totalCashCollection = Parcel::where('company_id', $companyId)
+            ->where('is_amount_collected', true)
+            ->sum('cash_collection');
+        
+        $totalDeliveryCharges = Parcel::where('company_id', $companyId)
+            ->sum('delivery_charge');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Control panel data was retrieved ',
+            'data' => [
+                'parcels' => [
+                    'total' => $totalParcels,
+                    'today' => $todayParcels,
+                    'this_month' => $thisMonthParcels,
+                    'pending' => $pendingParcels,
+                    'delivered' => $deliveredParcels,
+                    'returned' => $returnedParcels,
+                    'in_transit' => $inTransitParcels
+                ],
+                'merchants' => [
+                    'total' => $totalMerchants
+                ],
+                
+                'hubs' => [
+                    'total' => $totalHubs
+                ],
+                'delivery_men' => [
+                    'total' => $totalDeliveryMen
+                ],
+            ]
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'An error occurred while retrieving control panel data.',
+            'error' => config('app.debug') ? $e->getMessage() : null
+        ], 500);
     }
+}
 }

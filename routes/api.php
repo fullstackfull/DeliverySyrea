@@ -35,6 +35,7 @@ use App\Http\Controllers\Backend\ParcelController as ParcelController1;
 use App\Http\Controllers\DeveloperSeries\DeliveryManApiController;
 use App\Http\Controllers\DeveloperSeries\ApiMyWalletController;
 
+
 /*DeveloperSeries
 |--------------------------------------------------------------------------
 | API Routes
@@ -188,7 +189,7 @@ Route::prefix('v10')->group(function() {
             Route::post('/profileMar',                                       [company::class, 'update']);
             Route::post('/profile/passwordMar',                               [company::class, 'updatePassword']);
             Route::post('/refreshTokenMar',                                   [company::class, 'refreshToken']);
-            Route::post('/DashboardCompany',                                   [company::class, 'DashboardCompany']);
+            Route::get('/DashboardCompany',                                   [company::class, 'DashboardCompany']);
 
             //2.Hub
             Route::get('/hubsMar',                                            [HubApiController::class, 'index']);             
@@ -221,6 +222,8 @@ Route::prefix('v10')->group(function() {
             Route::post('new/parcel/update/{id}',                         [ParcelController1::class, 'update1'])->name('api.parcel.update1');
             Route::post('new/parcel/status-update/{id}', [ParcelController1::class, 'statusUpdate1']);
             Route::get('new/parcel/statusByType', [ParcelController::class, 'parcelAllStatus1']);
+            Route::post('new/parcel/getdeliveryman', [ParcelController1::class, 'getdeliveryman']);
+            Route::post('new/parcel/deliver-parcel', [ParcelController::class, 'deliverParcel']);
 
 
         //6.DelivaryMan

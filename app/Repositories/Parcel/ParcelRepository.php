@@ -314,7 +314,30 @@ class ParcelRepository implements ParcelInterface {
 
         return true;
     }
+public function statusUpdate1($id, $status_id, $delivery_man_id = null)
+{
+    $parcel = Parcel::find($id);
 
+    if (!$parcel) {
+        return false;
+    }
+
+    $parcel->status = $status_id;
+    $parcel->save();
+
+    $eventData = [
+        'parcel_id'     => $id,
+        'parcel_status' => $status_id,
+    ];
+
+    if ($delivery_man_id) {
+        $eventData['delivery_man_id'] = $delivery_man_id;
+    }
+
+    ParcelEvent::create($eventData);
+
+    return true;
+}
     public function deliveryCharges(){
         return DeliveryCharge::companywise()->distinct('category_id')->pluck('category_id');
     }

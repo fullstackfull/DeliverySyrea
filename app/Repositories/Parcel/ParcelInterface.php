@@ -11,6 +11,7 @@ interface ParcelInterface {
     public function parcelTracking($request);
     public function details($id);
     public function statusUpdate($id, $status_id);
+    public function statusUpdate1($id, $status_id, $delivery_man_id = null);
     public function store($request);
     public function duplicateStore($request);
     public function update($id, $request);

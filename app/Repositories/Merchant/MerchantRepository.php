@@ -23,9 +23,18 @@ use Illuminate\Support\Facades\Mail;
 
 class MerchantRepository implements MerchantInterface{
     public function all(){
+        
         return Merchant::where('company_id',settings()->id)->with('user','user.upload')->orderByDesc('id')->paginate(10);
     }
-
+   public function all1()
+{
+    return Merchant::with('user')
+        ->whereHas('user', function($query) {
+            $query->where('company_id', 3); // فلتر للشركة رقم 3
+        })
+        ->latest()
+        ->paginate(20); // ✅ استخدم paginate بدلاً من get
+}
     public function merchantIdlist(){
         return Merchant::where('company_id',settings()->id)->orderByDesc('id')->select('id','business_name')->get();
     }

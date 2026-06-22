@@ -107,6 +107,34 @@
             </div>
         </li>
 
+<li class="nav-item">
+    <a class="nav-link {{ request()->is('merchant-subscription*') ? 'active' : '' }}" 
+        href="#" data-toggle="collapse" aria-expanded="false" data-target="#subscription-menu"
+        aria-controls="subscription-menu">
+        <i class="fa-solid fa-grip-vertical"></i> subscription
+    </a>
+    <div id="subscription-menu"
+        class="{{ request()->is('merchant-subscription*') ? '' : 'collapse' }} submenu">
+        <ul class="nav flex-column">
+
+            <li class="nav-item">
+                <a class="nav-link {{ request()->is('merchant-subscription/plans*') ? 'active' : '' }}"
+                    href="{{ route('merchant-subscription.subscription') }}">
+                    subscription
+                    
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link {{ request()->is('merchant-subscription/history*') ? 'active' : '' }}"
+                    href="{{ url('merchant-subscription/history') }}">
+                    Subscription history
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</li>
         <li class="nav-item">
             <a class="nav-link {{ request()->is('merchant/settings*', 'merchant/shops*') ? 'active' : '' }}"
                 href="#" data-toggle="collapse" aria-expanded="false" data-target="#settings"
