@@ -74,6 +74,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('return_to_courier')->default(BooleanStatus::NO)->comment('no=0,yes=1');
             $table->bigInteger('invoice_id')->nullable();
             $table->decimal('unpaid_delivery_charge', 13, 2)->default(0);
+            $table->decimal('calculate_delivery_charge', 15, 2)->nullable();
             $table->timestamps();
             $table->index(['company_id', 'merchant_id', 'merchant_shop_id', 'hub_id', 'transfer_hub_id', 'status'], 'parcels');
         });

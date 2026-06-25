@@ -161,6 +161,10 @@ public function store(Request $request)
             
            if ($lastParcel) {
                 if ($calculationInfo) {
+                    $lastParcel->update([
+                        'calculate_delivery_charge' => $calculationInfo['calculated_delivery_charge']
+                    ]);
+                    
                     $this->repo->statusUpdate($lastParcel->id, ParcelStatus::RECEIVED_WAREHOUSE);
                 }
                 $codAmount = $request->input('cod_amount2', 0);
@@ -657,9 +661,10 @@ public function verifyWeight(Request $request, $id)
             );
         }
 
-        $parcel->update([
+         $parcel->update([
             'weight' => $newWeight,
             'delivery_charge' => $newCharge,
+            'calculate_delivery_charge' => $newCharge,
         ]);
 
         DB::commit();

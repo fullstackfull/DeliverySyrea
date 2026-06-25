@@ -25,6 +25,7 @@ return new class extends Migration
             $table->decimal('return_charge',13, 2)->default(0);
             $table->decimal('current_balance',13, 2)->default(0);
             $table->decimal('opening_balance',13, 2)->default(0);
+            $table->unsignedInteger('parcel_limit');
             $table->foreignId('driving_license_image_id')->nullable()->constrained('uploads')->onDelete('cascade');
             $table->timestamps();
             $table->index(['company_id', 'user_id','driving_license_image_id'], 'delivery');

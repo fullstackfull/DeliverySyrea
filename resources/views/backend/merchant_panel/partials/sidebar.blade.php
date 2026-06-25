@@ -36,9 +36,24 @@
                     class="fa fa-comments"></i>{{ __('menus.support') }}</a>
         </li>
 
-        <li class="nav-item ">
-            <a class="nav-link {{ (request()->is('merchant/my-wallet*')) ? 'active' : '' }}" href="{{route('merchant-panel.my.wallet.index')}}"><i class="fa fa-wallet"></i>{{ __('parcel.my_wallet') }}</a>
-        </li>
+        {{-- ========================================== --}}
+{{-- إضافة جديدة: خانة Wallets الجديدة --}}
+{{-- ========================================== --}}
+<li class="nav-item">
+    <a class="nav-link {{ request()->is('merchant/wallets*') ? 'active' : '' }}"
+        href="{{ route('wallet.request.show') }}">
+        <i class="fa fa-wallet"></i> Wallets
+    </a>
+</li>
+
+{{-- ========================================== --}}
+{{-- تم إخفاء خانة my-wallet القديمة --}}
+{{-- ========================================== --}}
+{{-- 
+<li class="nav-item ">
+    <a class="nav-link {{ (request()->is('merchant/my-wallet*')) ? 'active' : '' }}" href="{{route('merchant-panel.my.wallet.index')}}"><i class="fa fa-wallet"></i>{{ __('parcel.my_wallet') }}</a>
+</li>
+--}}
 
         <li class="nav-item">
             <a class="nav-link {{ request()->is('merchant/payment-request*', 'merchant/invoice*', 'merchant/payment/received*', 'merchant/online-payment*', 'merchant/invoice*') ? 'active' : '' }}"

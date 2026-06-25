@@ -57,18 +57,19 @@ class ApiMyWalletController extends Controller
                         'status' => $returnWallet ? $returnWallet->status : 'active',
                         'recent_transactions' => $returnWallet ? $returnWallet->transactions : []
                     ],
-                    'cod_float_wallet' => [
-                    'id' => $codFloatWallet ? $codFloatWallet->id : null,
-                    'type' => 'cod_float',
-                    'balance' => $codFloatWallet ? (float) $codFloatWallet->balance : 0.00,
-                    'currency' => $codFloatWallet ? $codFloatWallet->currency : 'USD',
-                    'status' => $codFloatWallet ? $codFloatWallet->status : 'active',
-                    'recent_transactions' => $codFloatWallet ? $codFloatWallet->transactions : []
-                ],
                     'total_balance' => $user->getTotalBalance()
                 ]
             ], 200);
-
+         if ($user->user_type == 3) {
+            $responseData['cod_float_wallet'] = [
+                'id' => $codFloatWallet ? $codFloatWallet->id : null,
+                'type' => 'cod_float',
+                'balance' => $codFloatWallet ? (float) $codFloatWallet->balance : 0.00,
+                'currency' => $codFloatWallet ? $codFloatWallet->currency : 'USD',
+                'status' => $codFloatWallet ? $codFloatWallet->status : 'active',
+                'recent_transactions' => $codFloatWallet ? $codFloatWallet->transactions : []
+            ];
+        }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

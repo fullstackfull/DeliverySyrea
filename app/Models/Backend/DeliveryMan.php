@@ -14,7 +14,7 @@ class DeliveryMan extends Model
     use HasFactory, LogsActivity;
 
     protected $table = 'delivery_man';
-    protected $fillable = ['company_id','user_id','status','delivery_charge','pickup_charge','return_charge','opening_balance','current_balance'];
+    protected $fillable = ['company_id','user_id','status','delivery_charge','pickup_charge','return_charge','opening_balance','current_balance','parcel_limit'];
 
 
     public function scopeOrderByDesc($query, $data)

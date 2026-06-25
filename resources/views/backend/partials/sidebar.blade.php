@@ -282,23 +282,24 @@
                         {{-- ========================================== --}}
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('admin/wallets*') ? 'active' : '' }}"
-                                href="{{ url('admin/wallets') }}">
+                                href="{{ route('wallet.request.index1') }}">
                                 <i class="fa fa-wallet"></i> Wallets
                             </a>
                         </li>
 
 
                         {{-- ========================================== --}}
-                        {{-- تم إخفاء خانة wallet_request القديمة هنا --}}
-                        {{-- ========================================== --}}
-                        
-                        @if (hasPermission('wallet_request_read'))
-                            <li class="nav-item ">
-                                <a class="nav-link {{ request()->is('admin/wallet-request*') ? 'active' : '' }}"
-                                    href="{{ route('wallet.request.index') }}"><i
-                                        class="fa fa-wallet"></i>{{ __('parcel.wallet_request') }}</a>
-                            </li>
-                        @endif 
+{{-- تم إخفاء خانة wallet_request القديمة --}}
+{{-- ========================================== --}}
+{{-- 
+@if (hasPermission('wallet_request_read'))
+    <li class="nav-item ">
+        <a class="nav-link {{ request()->is('admin/wallet-request*') ? 'active' : '' }}"
+            href="{{ route('wallet.request.index') }}"><i
+            class="fa fa-wallet"></i>{{ __('parcel.wallet_request') }}</a>
+    </li>
+@endif 
+--}}
                         
 
 

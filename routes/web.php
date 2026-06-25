@@ -119,7 +119,7 @@ use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
-
+use App\Http\Controllers\DeveloperSeries\WebWalletController;
 Route::get('/test-token', function () {
     $credentialsFilePath = storage_path('app/firebase-credentials.json');
     $credentials = json_decode(file_get_contents($credentialsFilePath), true);
@@ -856,12 +856,27 @@ Route::post('/super-admin/merchant-plan/subscribe/{merchant_id}',
                             ->name('wallet.request.')
                             ->group(function () {
                                 Route::get('/',                 'requestIndex')->name('index')->middleware('hasPermission:wallet_request_read');
+
                                 Route::post('/recharge',        'adminstore')->name('recharge')->middleware('hasPermission:wallet_request_create');
                                 Route::delete('/delete/{id}',    'delete')->name('delete')->middleware('hasPermission:wallet_request_delete');
                                 Route::put('/approve/{id}',     'approve')->name('approve')->middleware('hasPermission:wallet_request_approve');
                                 Route::put('/reject/{id}',      'reject')->name('reject')->middleware('hasPermission:wallet_request_reject');
                             });
+                           Route::get('wallets', [WebWalletController::class, 'index1'])
+                           ->name('wallet.request.index1');
 
+                     Route::get('/merchant/wallets', [WebWalletController::class, 'myWallet'])
+                          ->name('wallet.request.show');
+                     Route::get('/merchant/wallets/recharge', [WebWalletController::class, 'rechargeWalletForm'])
+                              ->name('wallet.recharge.form');
+                   Route::post('/merchant/wallets/recharge', [WebWalletController::class, 'rechargeWallet'])
+                         ->name('wallet.recharge.store');
+                          Route::get('/recharge-form', [WebWalletController::class, 'companyRechargeForm'])
+        ->name('company.wallet.recharge.form');
+    Route::post('/recharge', [WebWalletController::class, 'companyRechargeWallet'])
+        ->name('company.wallet.recharge.store');
+        Route::get('/get-user-wallets/{userId}', [WebWalletController::class, 'getUserWallets'])
+    ->name('wallet.user.wallets');
                         //Front web (frontend setup) ============================
                         Route::prefix('front-web')->group(function () {
                             //social link

@@ -136,6 +136,26 @@
                                     @enderror
                                 </div>
                                 <div class="form-group">
+    <label for="pickup_charge">{{ __('levels.pickup_charge') }}</label>
+    <input id="pickup_charge" type="number" step="any" name="pickup_charge" data-parsley-trigger="change" placeholder="{{ __('placeholder.Enter_pickup_charge') }}" autocomplete="off" class="form-control @error('pickup_charge') is-invalid @enderror" value="{{old('pickup_charge')}}">
+    @error('pickup_charge')
+    <small class="text-danger mt-2">{{ $message }}</small>
+    @enderror
+</div>
+
+<div class="form-group">
+    <label for="parcel_limit">Maximum parcels </label>
+    <input id="parcel_limit" type="number" name="parcel_limit" data-parsley-trigger="change" placeholder="10" autocomplete="off" class="form-control @error('parcel_limit') is-invalid @enderror" value="{{ old('parcel_limit', 10) }}" min="1">
+    <small class="text-muted">The maximum number of parcels that can be assigned to this delivery service at the same time (default: 10)</small>
+    @error('parcel_limit')
+    <small class="text-danger mt-2">{{ $message }}</small>
+    @enderror
+</div>
+
+<div class="form-group">
+    <label for="email">{{ __('levels.password') }}</label> <span class="text-danger">*</span>
+    ...
+                                <div class="form-group">
                                     <label for="email">{{ __('levels.password') }}</label> <span class="text-danger">*</span>
                                     <input id="password" type="password" name="password" data-parsley-trigger="change" placeholder="{{ __('placeholder.Enter_password') }}" autocomplete="off" class="form-control @error('password') is-invalid @enderror" value="{{old('password')}}">
                                     @error('password')

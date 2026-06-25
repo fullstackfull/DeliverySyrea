@@ -73,12 +73,18 @@ public function index1(Request $request)
     $parcels      = $this->repo->all();
     $deliverymans = $this->deliveryman->all();
     $hubs         = $this->hub->all();
-
+    $user = auth()->user();
     return response()->json([
         'success'      => true,
+        'company_type' => $user->company_type,
         'parcels'      => $parcels,
         'deliverymans' => $deliverymans,
         'hubs'         => $hubs,
+        'Financial details' => [
+            'delivery_worker_percentage' => (float) ($user->delivery_worker_percentage ?? 0.00),
+            'delivery_rate_per_km'       => (float) ($user->delivery_rate_per_km ?? 0.00),
+            'rate_per_kg'                => (float) ($user->rate_per_kg ?? 0.00),
+        ]
     ]);
 }
 
@@ -748,24 +754,28 @@ public function statusUpdate1($id, Request $request)
         $response = [];
 
         foreach($deliverymans as $deliveryman){
-            $deliveryManId = $deliveryman->deliveryman->id ?? $deliveryman->id;
-                        $pendingParcelsCount = ParcelEvent::where('delivery_man_id', $deliveryManId)
-                ->whereHas('parcel', function($query) {
-                    $query->whereIn('status', [
-                        ParcelStatus::DELIVERY_MAN_ASSIGN,
-                        ParcelStatus::DELIVERY_RE_SCHEDULE,
-                    ]);
-                })
-                ->distinct('parcel_id') 
-                ->count('parcel_id');
-             if($pendingParcelsCount < 5) {
-                $response[] = array(
-                    "id"  => $deliveryManId,
-                    "text"=> $deliveryman->name . ' (' . $pendingParcelsCount . ' Package not received)',
-                );
-            }
-        }
+    $deliveryManId = $deliveryman->deliveryman->id ?? $deliveryman->id;
+    
+    // ⭐ جلب parcel_limit من جدول delivery_man باستخدام find()
+    $maxParcels = DeliveryMan::find($deliveryManId)->parcel_limit ?? 5;
+    
+    $pendingParcelsCount = ParcelEvent::where('delivery_man_id', $deliveryManId)
+        ->whereHas('parcel', function($query) {
+            $query->whereIn('status', [
+                ParcelStatus::DELIVERY_MAN_ASSIGN,
+                ParcelStatus::DELIVERY_RE_SCHEDULE,
+            ]);
+        })
+        ->distinct('parcel_id') 
+        ->count('parcel_id');
         
+    if($pendingParcelsCount < $maxParcels) {
+        $response[] = array(
+            "id"  => $deliveryManId,
+            "text"=> $deliveryman->name . ' (' . $pendingParcelsCount . ' Package not received)',
+        );
+    }
+}
         return response()->json($response);
     }
 }

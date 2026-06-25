@@ -97,6 +97,10 @@ class DeliveryManRepository implements DeliveryManInterface {
            if(isset($request->driving_license_image_id) &&$request->driving_license_image_id != null) {
                $deliveryMan->driving_license_image_id = $this->driving_license_image($deliveryMan->driving_license_image_id, $request->driving_license_image_id);
            }
+           //new code
+           if($request->parcel_limit !== "" && $request->parcel_limit !== null) {
+            $deliveryMan->parcel_limit = $request->parcel_limit;
+        }
            $deliveryMan->save();
             DB::commit();
             return true;
@@ -150,6 +154,10 @@ class DeliveryManRepository implements DeliveryManInterface {
             if(isset($request->image_id) &&$request->image_id != null) {
                 $deliveryUser->image_id = $this->user_image($deliveryUser->image_id, $request->image_id);
             }
+            //new code
+            if($request->parcel_limit !== "" && $request->parcel_limit !== null) {
+            $deliveryMan->parcel_limit = $request->parcel_limit;
+             }
             $deliveryUser->save();
             DB::commit();
             return true;

@@ -45,7 +45,7 @@ class ParcelRepository implements ParcelInterface {
 
     public function all(){
         $userHubID = auth()->user()->hub_id;
-
+        
         if(!blank($userHubID)){
             return Parcel::companywise()->where('company_id',settings()->id)->with('parcelEvent')->where('hub_id',$userHubID)->orderBy('priority_type_id')->orderBy('id','desc')->paginate(10);
         }else{
