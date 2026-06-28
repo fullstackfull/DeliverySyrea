@@ -56,22 +56,17 @@ return new class extends Migration
     $table->enum('company_type', [
     \App\Enums\CompanyType::SHIPPING,
     \App\Enums\CompanyType::DELIVERY,
-])->nullable()->comment(
+    ])->nullable()->comment(
     \App\Enums\CompanyType::SHIPPING . '=' . trans('companyType.' . \App\Enums\CompanyType::SHIPPING) . ', ' .
     \App\Enums\CompanyType::DELIVERY . '=' . trans('companyType.' . \App\Enums\CompanyType::DELIVERY)
-);
-  $table->decimal('delivery_rate_per_km', 10, 2)
-                  ->nullable()
-                  ->default(1.50);
- $table->decimal('rate_per_kg', 10, 2)
-      ->nullable()
-      ->default(5.00);
-      $table->decimal('delivery_worker_percentage', 5, 2)
-                  ->nullable()
-                  ->default(0.00);
+    );
+    $table->string('company_delivery_id')->unique()->nullable();
+    $table->decimal('delivery_rate_per_km', 10, 2)->nullable()->default(1.50);
+    $table->decimal('rate_per_kg', 10, 2)->nullable()->default(5.00);
+    $table->decimal('delivery_worker_percentage', 5, 2)->nullable()->default(0.00);
+    $table->decimal('company_percentage', 5, 2)->nullable();
     $table->rememberToken();
     $table->timestamps();
-
     // Adjusted composite index to prevent 1071 error
     $table->index([
         'company_id', 'name', 'email', 'designation_id', 'department_id', 'hub_id', 'role_id', 'status', 'image_id'

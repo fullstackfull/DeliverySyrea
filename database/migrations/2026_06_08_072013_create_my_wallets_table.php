@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('my_wallets', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->enum('type', ['recharge', 'return', 'cod_float']);
+            $table->enum('type', ['recharge', 'return', 'cod_float', 'profits', 'costs']);
             $table->string('currency', 3)->default('USD');
             $table->decimal('balance', 15, 2)->default(0.00);
             $table->enum('status', ['active', 'frozen'])->default('active');

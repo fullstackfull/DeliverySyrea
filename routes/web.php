@@ -120,6 +120,7 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
 use App\Http\Controllers\DeveloperSeries\WebWalletController;
+use App\Http\Controllers\DeveloperSeries\CompanyTransactionController;
 Route::get('/test-token', function () {
     $credentialsFilePath = storage_path('app/firebase-credentials.json');
     $credentials = json_decode(file_get_contents($credentialsFilePath), true);
@@ -877,6 +878,14 @@ Route::post('/super-admin/merchant-plan/subscribe/{merchant_id}',
         ->name('company.wallet.recharge.store');
         Route::get('/get-user-wallets/{userId}', [WebWalletController::class, 'getUserWallets'])
     ->name('wallet.user.wallets');
+    Route::prefix('company-transactions')
+    ->controller(CompanyTransactionController::class)
+    ->name('company.transactions.')
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/edit', 'edit')->name('edit');
+        Route::put('/update', 'update')->name('update');
+    });
                         //Front web (frontend setup) ============================
                         Route::prefix('front-web')->group(function () {
                             //social link

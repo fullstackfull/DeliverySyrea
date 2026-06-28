@@ -42,10 +42,12 @@ class User extends Authenticatable
         'google_id',
         'user_type',
         'company_type',
+        'company_delivery_id',
         'delivery_rate_per_km',
         'rate_per_kg',
         'delivery_worker_percentage',
-        'device_token'
+        'device_token',
+        'company_percentage'
     ];
 
 
@@ -164,66 +166,114 @@ class User extends Authenticatable
     public function tenantDetails(){
         return $this->belongsTo(Tenant::class,'company_id','company_id')->with('domains');
     }
-/**
- * العلاقة مع المحافظ (الشحن والمرتجع)
- */
-public function wallets()
+
+    public function wallets()
+    {
+     return $this->hasMany(MyWallet::class);
+    }
+
+
+    public function walletTransactions()
+    {
+      return $this->hasMany(WalletTransaction::class);
+    }
+
+
+   public function rechargeWallet()
+   {
+     return $this->hasOne(MyWallet::class)->where('type', 'recharge');
+    }
+
+   public function returnWallet()
+   {
+     return $this->hasOne(MyWallet::class)->where('type', 'return');
+    }
+   public function codFloatWallet()
+   {
+     return $this->hasOne(MyWallet::class)->where('type', 'cod_float');
+    }
+    public function getRechargeBalance(): float
+    {
+     $wallet = $this->rechargeWallet()->first();
+     return $wallet ? (float) $wallet->balance : 0.00;
+    }
+    public function getReturnBalance(): float
+    {
+     $wallet = $this->returnWallet()->first();
+     return $wallet ? (float) $wallet->balance : 0.00;
+    }
+
+     public function getTotalBalance(): float
+    {
+      return $this->getRechargeBalance() + $this->getReturnBalance();
+    }
+    // أضف هذه الدوال في Model User
+
+public function profitsWallet()
 {
-    return $this->hasMany(MyWallet::class);
+    return $this->hasOne(MyWallet::class)->where('type', 'profits');
 }
 
-/**
- * العلاقة مع حركات المحافظ
- */
-public function walletTransactions()
+public function costsWallet()
 {
-    return $this->hasMany(WalletTransaction::class);
+    return $this->hasOne(MyWallet::class)->where('type', 'costs');
 }
 
-/**
- * جلب محفظة الشحن فقط
- */
-public function rechargeWallet()
+public function getProfitsBalance(): float
 {
-    return $this->hasOne(MyWallet::class)->where('type', 'recharge');
-}
-
-/**
- * جلب محفظة المرتجع فقط
- */
-public function returnWallet()
-{
-    return $this->hasOne(MyWallet::class)->where('type', 'return');
-}
-public function codFloatWallet()
-{
-    return $this->hasOne(MyWallet::class)->where('type', 'cod_float');
-}
-
-/**
- * دالة مساعدة لجلب رصيد محفظة الشحن
- */
-public function getRechargeBalance(): float
-{
-    $wallet = $this->rechargeWallet()->first();
+    $wallet = $this->profitsWallet()->first();
     return $wallet ? (float) $wallet->balance : 0.00;
 }
 
-/**
- * دالة مساعدة لجلب رصيد محفظة المرتجع
- */
-public function getReturnBalance(): float
+public function getCostsBalance(): float
 {
-    $wallet = $this->returnWallet()->first();
+    $wallet = $this->costsWallet()->first();
     return $wallet ? (float) $wallet->balance : 0.00;
 }
-
-/**
- * دالة مساعدة لجلب إجمالي الرصيد (الشحن + المرتجع)
- */
-public function getTotalBalance(): float
+public function pickupCenters()
 {
-    return $this->getRechargeBalance() + $this->getReturnBalance();
+    return $this->hasMany(PickupCenter::class, 'user_id');
 }
 
+/**
+ * المراكز التي يديرها المستخدم (عبر manager_id)
+ */
+public function managedPickupCenters()
+{
+    return $this->hasMany(PickupCenter::class, 'manager_id');
+}
+
+/**
+ * المراكز النشطة فقط
+ */
+public function activePickupCenters()
+{
+    return $this->hasMany(PickupCenter::class, 'user_id')->where('status', 1);
+}
+
+/**
+ * الحصول على عدد المراكز
+ */
+public function getPickupCentersCountAttribute(): int
+{
+    return $this->pickupCenters()->count();
+}
+
+
+public function getActivePickupCentersCountAttribute(): int
+{
+    return $this->activePickupCenters()->count();
+}
+
+
+public function isPickupCenterManager(): bool
+{
+    return $this->managedPickupCenters()->exists();
+}
+
+
+public function getCurrentManagedCenters()
+{
+    return $this->managedPickupCenters()->where('status', 1)->get();
+}
 }

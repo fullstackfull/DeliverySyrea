@@ -128,7 +128,7 @@ public function deliveryWeight(Request $request)
 
         }
     }
-
+/*
 public function store(Request $request)
 {
     $validator = new StoreRequest();
@@ -201,6 +201,183 @@ public function store(Request $request)
                             'return'
                         );
                     }}
+            }
+            
+            DB::commit();
+            
+            if ($calculationInfo) {
+                return response()->json([
+                    'success' => true,
+                    'message' => __('parcel.added_msg'),
+                    'calculation' => $calculationInfo,
+                ], 200);
+            }
+            
+            return $this->responseWithSuccess(__('parcel.added_msg'), [], 200);
+            
+        } else {
+            DB::rollBack();
+            return $this->responseWithError(__('parcel.error_msg'), [], 500);
+        }
+    } catch (\Exception $e) {
+        DB::rollBack();
+        
+        if (str_contains($e->getMessage(), 'The wallet balance is insufficient')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The wallet balance is insufficient to complete the transaction.',
+            ], 402);
+        }
+
+        return $this->responseWithError($e->getMessage() ?: __('parcel.error_msg'), [], 500);
+    }
+}*/
+public function store(Request $request)
+{
+    $validator = new StoreRequest();
+    $validator = Validator::make($request->all(), $validator->rules());
+
+    if ($validator->fails()) {
+        return $this->responseWithError(__('parcel.title'), ['message' => $validator->errors()], 422);
+    }
+    
+    $userID = auth()->user()->id;
+    $merchant = $this->repo->getMerchant($userID);
+    $calculationInfo = $this->calculateDeliveryCharge($request);
+    
+    if ($calculationInfo) {
+        $chargeDetails = json_decode($request->chargeDetails);
+        if ($chargeDetails) {
+            $chargeDetails->deliveryChargeAmount = $calculationInfo['calculated_delivery_charge'];
+            $request->merge(['chargeDetails' => json_encode($chargeDetails)]);
+        }
+    }
+
+    // ========== التحقق من رصيد التاجر قبل الخصم ==========
+    $amountToDeduct = $calculationInfo['calculated_delivery_charge'] ?? 0;
+    
+    if ($amountToDeduct > 0) {
+        // جلب محفظة الشحن الخاصة بالتاجر
+        $merchantWallet = \App\Models\MyWallet::where('user_id', $userID)
+            ->where('type', 'recharge')
+            ->where('currency', 'USD')
+            ->first();
+        
+        // التحقق من وجود المحفظة ورصيدها
+        if (!$merchantWallet || $merchantWallet->balance < $amountToDeduct) {
+            $currentBalance = $merchantWallet ? $merchantWallet->balance : 0;
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Insufficient wallet balance. Required: ' . number_format($amountToDeduct, 2) . ', Available: ' . number_format($currentBalance, 2),
+                'required_amount' => $amountToDeduct,
+                'available_balance' => $currentBalance,
+            ], 402);
+        }
+    }
+
+    DB::beginTransaction();
+
+    try {
+        if ($this->repo->store($request, $merchant->id)) {
+            
+            $lastParcel = \App\Models\Backend\Parcel::where('merchant_id', $merchant->id)
+                ->latest()
+                ->first();
+            
+            if ($lastParcel) {
+                if ($calculationInfo) {
+                    $lastParcel->update([
+                        'calculate_delivery_charge' => $calculationInfo['calculated_delivery_charge']
+                    ]);
+                    
+                    $this->repo->statusUpdate($lastParcel->id, ParcelStatus::RECEIVED_WAREHOUSE);
+                }
+                
+                $codAmount = $request->input('cod_amount2', 0);
+                if ($codAmount == 0) {
+                    $lastParcel->update(['is_amount_collected' => true]);
+                }
+                
+                // ========== المبلغ الكلي للخصم من التاجر ==========
+                if ($amountToDeduct > 0) {
+                    // 1️⃣ خصم المبلغ الكامل من محفظة التاجر (recharge)
+                    $this->walletService->deduct(
+                        $userID,
+                        $amountToDeduct,
+                        'parcel_delivery_fee',
+                        $lastParcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Parcel delivery fee',
+                        'recharge'
+                    );
+                    
+                    // ========== جلب صاحب الشركة ==========
+                    $companyOwner = \App\Models\User::where('company_id', $lastParcel->company_id)
+                        ->where('company_owner', 1)
+                        ->first();
+                    
+                    if ($companyOwner) {
+                        // 2️⃣ حساب النسب من تكلفة التوصيل
+                        $companyPercentage = $companyOwner->company_percentage ?? 0;
+                        $workerPercentage = $companyOwner->delivery_worker_percentage ?? 0;
+                        
+                        // مبلغ نسبة الشركة
+                        $companyAmount = round(($amountToDeduct * $companyPercentage) / 100, 2);
+                        
+                        // مبلغ نسبة التوصيل (العامل)
+                        $workerAmount = round(($amountToDeduct * $workerPercentage) / 100, 2);
+                        
+                        // المبلغ الصافي (الباقي)
+                        $netAmount = round($amountToDeduct - $companyAmount - $workerAmount, 2);
+                        
+                        // 3️⃣ إيداع نسبة الشركة في محفظة الأرباح (profits)
+                        if ($companyAmount > 0) {
+                            $this->walletService->deposit(
+                                $companyOwner->id,
+                                $companyAmount,
+                                'company_profit',
+                                $lastParcel->id,
+                                \App\Models\Backend\Parcel::class,
+                                'Company profit (' . $companyPercentage . '%) from parcel #' . $lastParcel->id,
+                                'profits' // ✅ محفظة الأرباح
+                            );
+                        }
+                        
+                        // 4️⃣ إيداع نسبة التوصيل في محفظة التكاليف (costs)
+                        if ($workerAmount > 0) {
+                            $this->walletService->deposit(
+                                $companyOwner->id,
+                                $workerAmount,
+                                'delivery_commission',
+                                $lastParcel->id,
+                                \App\Models\Backend\Parcel::class,
+                                'Delivery commission (' . $workerPercentage . '%) from parcel #' . $lastParcel->id,
+                                'costs' // ✅ محفظة التكاليف
+                            );
+                        }
+                        
+                        // 5️⃣ إيداع المبلغ الصافي في محفظة التكاليف (costs)
+                        if ($netAmount > 0) {
+                            $this->walletService->deposit(
+                                $companyOwner->id,
+                                $netAmount,
+                                'parcel_delivery_fee',
+                                $lastParcel->id,
+                                \App\Models\Backend\Parcel::class,
+                                'Net delivery fee from merchant #' . $userID,
+                                'costs' // ✅ محفظة التكاليف
+                            );
+                        }
+                        
+                        // 6️⃣ حفظ تفاصيل التوزيع في الطلب
+                        $lastParcel->update([
+                            'company_profit_amount' => $companyAmount,
+                            'worker_commission_amount' => $workerAmount,
+                            'net_delivery_amount' => $netAmount,
+                        ]);
+                    }
+                }
             }
             
             DB::commit();
@@ -531,7 +708,7 @@ public function parcelAllStatus1(Request $request)
 }
     //new code
 
-private function calculateDeliveryCharge(Request $request): ?array
+/*private function calculateDeliveryCharge(Request $request): ?array
 {
     $companyId = $request->company_id ?? $request->company ?? null;
     if (!$companyId) return null;
@@ -588,8 +765,193 @@ private function calculateDeliveryCharge(Request $request): ?array
         \Log::error('Failed to calculate delivery charge: ' . $e->getMessage());
         return null;
     }
+}*/
+private function calculateDeliveryCharge(Request $request): ?array
+{
+    $companyId = $request->company_id ?? $request->company ?? null;
+    if (!$companyId) return null;
+
+    $companyData = \App\Models\User::where('company_id', $companyId)
+        ->whereNotNull('company_type')
+        ->select(
+            'company_type', 
+            'delivery_rate_per_km',
+            'rate_per_kg',
+            'delivery_worker_percentage',
+            'company_percentage'
+        )
+        ->first();
+
+    if (!$companyData) return null;
+
+    if (!$request->pickup_long || !$request->pickup_lat || !$request->long || !$request->lat) {
+        return null; 
+    }
+
+    try {
+        $response = \Illuminate\Support\Facades\Http::timeout(60)->withoutVerifying()
+            ->withHeaders(['Authorization' => env('ORS_API_KEY'), 'Accept' => 'application/geo+json'])
+            ->get('https://api.openrouteservice.org/v2/directions/driving-car', [
+                'start' => $request->pickup_long . ',' . $request->pickup_lat,
+                'end'   => $request->long . ',' . $request->lat,
+            ]);
+        
+        if (!$response->successful()) return null;
+        
+        $distanceMeters = $response['features'][0]['properties']['segments'][0]['distance'] ?? 0;
+        $distanceKm = $distanceMeters / 1000;
+
+        if ($companyData->company_type == \App\Enums\CompanyType::DELIVERY) {
+            $ratePerKm = $companyData->delivery_rate_per_km ?? 1.50;
+            $deliveryCharge = $distanceKm * $ratePerKm;
+            
+            $result = [
+                'company_type' => $companyData->company_type,
+                'distance_km' => round($distanceKm, 2),
+                'calculated_delivery_charge' => round($deliveryCharge, 2),
+            ];
+
+        } else {
+            $weight = $request->weight ?? 0;
+            $roundedWeight = ceil($weight); 
+            $ratePerKm = $companyData->delivery_rate_per_km ?? 1.50;
+            $ratePerKg = $companyData->rate_per_kg ?? 5.00; 
+            $deliveryCharge = ($roundedWeight * $ratePerKg) + ($distanceKm * $ratePerKm);
+
+            $result = [
+                'company_type' => $companyData->company_type,
+                'weight_kg' => $roundedWeight,
+                'distance_km' => round($distanceKm, 2),
+                'calculated_delivery_charge' => round($deliveryCharge, 2),
+            ];
+        }
+
+        // ========== حساب النسب ==========
+        $deliveryCharge = $result['calculated_delivery_charge'];
+        
+        $companyPercentage = $companyData->company_percentage ?? 0;
+        $workerPercentage = $companyData->delivery_worker_percentage ?? 0;
+        
+        $companyAmount = round(($deliveryCharge * $companyPercentage) / 100, 2);
+        $workerAmount = round(($deliveryCharge * $workerPercentage) / 100, 2);
+        $netAmount = round($deliveryCharge - $companyAmount - $workerAmount, 2);
+
+        $result['company_percentage'] = $companyPercentage;
+        $result['company_amount'] = $companyAmount;
+        $result['delivery_worker_percentage'] = $workerPercentage;
+        $result['delivery_worker_amount'] = $workerAmount;
+        $result['net_delivery_charge'] = $netAmount;
+
+        return $result;
+
+    } catch (\Exception $e) {
+        \Log::error('Failed to calculate delivery charge: ' . $e->getMessage());
+        return null;
+    }
 }
 
+// public function verifyWeight(Request $request, $id)
+// {
+//     $validator = Validator::make($request->all(), [
+//         'actual_weight' => 'required|numeric|min:0.1',
+//     ]);
+
+//     if ($validator->fails()) {
+//         return $this->responseWithError('Validation failed', ['message' => $validator->errors()], 422);
+//     }
+
+//     DB::beginTransaction();
+//     try {
+//         $parcel = $this->repo->get($id);
+//         if (!$parcel) {
+//             return $this->responseWithError('The parcel could not be found or you do not have access to it.', [], 404);
+//         }
+
+//         if ($parcel->status != ParcelStatus::RECEIVED_WAREHOUSE) {
+//             return $this->responseWithError('Weight can only be confirmed when the parcel is in the status (received at the warehouse)', [], 422);
+//         }
+
+//         $merchantUserId = optional($parcel->merchant)->user_id;
+//         if (!$merchantUserId) {
+//             return $this->responseWithError('The merchant account associated with this parcel could not be found.', [], 422);
+//         }
+
+//         $oldWeight = $parcel->weight;
+//         $oldCharge = $parcel->delivery_charge ?? 0;
+//         $newWeight = $request->actual_weight;
+
+//         $parcelData = [
+//             'company_id' => $parcel->company_id,
+//             'weight' => $newWeight,
+//             'pickup_lat' => $parcel->pickup_lat,
+//             'pickup_long' => $parcel->pickup_long,
+//             'lat' => $parcel->customer_lat,
+//             'long' => $parcel->customer_long,
+//         ];
+
+//         $fakeRequest = new \Illuminate\Http\Request($parcelData);
+//         $calculationInfo = $this->calculateDeliveryCharge($fakeRequest);
+
+//         if (!$calculationInfo) {
+//             DB::rollBack();
+//             return $this->responseWithError('Failed to recalculate shipping costs. Please verify the package details.', [], 500);
+//         }
+
+//         $newCharge = $calculationInfo['calculated_delivery_charge'];
+//         $difference = $newCharge - $oldCharge;
+
+//         if ($difference > 0) {
+//             $this->walletService->deduct(
+//                 $merchantUserId,
+//                 $difference,
+//                 'parcel_weight_difference',
+//                 $parcel->id,
+//                 \App\Models\Backend\Parcel::class,
+//                 "Difference in weight of parcel number#{$parcel->id} (Estimated weight:{$oldWeight}kg, Actual weight:{$newWeight}kg)",
+//                 'recharge'
+//             );
+//         } elseif ($difference < 0) {
+//             $this->walletService->credit(
+//                 $merchantUserId,
+//                 abs($difference),
+//                 'parcel_weight_refund',
+//                 $parcel->id,
+//                 \App\Models\Backend\Parcel::class,
+//                 "Recover the weight difference of parcel number#{$parcel->id} (Estimated weight:: {$oldWeight}kg, Actual weight:{$newWeight}kg)"
+//             );
+//         }
+
+//          $parcel->update([
+//             'weight' => $newWeight,
+//             'delivery_charge' => $newCharge,
+//             'calculate_delivery_charge' => $newCharge,
+//         ]);
+
+//         DB::commit();
+
+//         return $this->responseWithSuccess('Weight confirmed and shipping cost adjusted', [
+//             'old_weight' => $oldWeight,
+//             'new_weight' => $newWeight,
+//             'old_charge' => $oldCharge,
+//             'new_charge' => $newCharge,
+//             'difference_charged' => $difference,
+//             'calculation_details' => $calculationInfo,
+//             'adjusted_wallet' => 'merchant_wallet'
+//         ], 200);
+
+//     } catch (\Exception $e) {
+//         DB::rollBack();
+
+//         if (str_contains($e->getMessage(), 'insufficient') || str_contains($e->getMessage(), 'account')) {
+//             return response()->json([
+//                 'success' => false,
+//                 'message' => 'Insufficient balance',
+//             ], 402);
+//         }
+
+//         return $this->responseWithError($e->getMessage() ?: 'Error during weight confirmation', [], 500);
+//     }
+// }
 public function verifyWeight(Request $request, $id)
 {
     $validator = Validator::make($request->all(), [
@@ -640,28 +1002,171 @@ public function verifyWeight(Request $request, $id)
         $newCharge = $calculationInfo['calculated_delivery_charge'];
         $difference = $newCharge - $oldCharge;
 
+        // ========== التحقق من رصيد التاجر إذا كان الفرق موجب ==========
         if ($difference > 0) {
+            $merchantWallet = \App\Models\MyWallet::where('user_id', $merchantUserId)
+                ->where('type', 'recharge')
+                ->where('currency', 'USD')
+                ->first();
+            
+            if (!$merchantWallet || $merchantWallet->balance < $difference) {
+                DB::rollBack();
+                $currentBalance = $merchantWallet ? $merchantWallet->balance : 0;
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Insufficient wallet balance to cover the weight difference. Required: ' . number_format($difference, 2) . ', Available: ' . number_format($currentBalance, 2),
+                    'required_amount' => $difference,
+                    'available_balance' => $currentBalance,
+                ], 402);
+            }
+        }
+
+        // ========== جلب صاحب الشركة ==========
+        $companyOwner = \App\Models\User::where('company_id', $parcel->company_id)
+            ->where('company_owner', 1)
+            ->first();
+
+        if ($difference > 0) {
+            // ✅ خصم الفرق من التاجر
             $this->walletService->deduct(
                 $merchantUserId,
                 $difference,
                 'parcel_weight_difference',
                 $parcel->id,
                 \App\Models\Backend\Parcel::class,
-                "Difference in weight of parcel number#{$parcel->id} (Estimated weight:{$oldWeight}kg, Actual weight:{$newWeight}kg)",
+                "Difference in weight of parcel #{$parcel->id} (Estimated weight: {$oldWeight}kg, Actual weight: {$newWeight}kg)",
                 'recharge'
             );
+
+            // ========== توزيع الفرق على محافظ الشركة ==========
+            if ($companyOwner) {
+                $companyPercentage = $companyOwner->company_percentage ?? 0;
+                $workerPercentage = $companyOwner->delivery_worker_percentage ?? 0;
+                
+                // حساب النسب من الفرق
+                $companyAmount = round(($difference * $companyPercentage) / 100, 2);
+                $workerAmount = round(($difference * $workerPercentage) / 100, 2);
+                $netAmount = round($difference - $companyAmount - $workerAmount, 2);
+                
+                // إيداع نسبة الشركة في محفظة الأرباح
+                if ($companyAmount > 0) {
+                    $this->walletService->deposit(
+                        $companyOwner->id,
+                        $companyAmount,
+                        'company_profit_weight_adjustment',
+                        $parcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Company profit (' . $companyPercentage . '%) from weight adjustment of parcel #' . $parcel->id,
+                        'profits'
+                    );
+                }
+                
+                // إيداع نسبة التوصيل في محفظة التكاليف
+                if ($workerAmount > 0) {
+                    $this->walletService->deposit(
+                        $companyOwner->id,
+                        $workerAmount,
+                        'delivery_commission_weight_adjustment',
+                        $parcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Delivery commission (' . $workerPercentage . '%) from weight adjustment of parcel #' . $parcel->id,
+                        'costs'
+                    );
+                }
+                
+                // إيداع الصافي في محفظة التكاليف
+                if ($netAmount > 0) {
+                    $this->walletService->deposit(
+                        $companyOwner->id,
+                        $netAmount,
+                        'parcel_delivery_fee_weight_adjustment',
+                        $parcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Net delivery fee from weight adjustment of parcel #' . $parcel->id,
+                        'costs'
+                    );
+                }
+                
+                // حفظ تفاصيل التوزيع في الطلب
+                $parcel->update([
+                    'company_profit_amount' => ($parcel->company_profit_amount ?? 0) + $companyAmount,
+                    'worker_commission_amount' => ($parcel->worker_commission_amount ?? 0) + $workerAmount,
+                    'net_delivery_amount' => ($parcel->net_delivery_amount ?? 0) + $netAmount,
+                ]);
+            }
+            
         } elseif ($difference < 0) {
+            // ✅ إعادة الفرق للتاجر (الوزن نقص)
             $this->walletService->credit(
                 $merchantUserId,
                 abs($difference),
                 'parcel_weight_refund',
                 $parcel->id,
                 \App\Models\Backend\Parcel::class,
-                "Recover the weight difference of parcel number#{$parcel->id} (Estimated weight:: {$oldWeight}kg, Actual weight:{$newWeight}kg)"
+                "Refund for weight difference of parcel #{$parcel->id} (Estimated weight: {$oldWeight}kg, Actual weight: {$newWeight}kg)"
             );
+
+            // ========== خصم الفرق من محافظ الشركة (عكس العملية) ==========
+            if ($companyOwner) {
+                // حساب النسب من الفرق القديم (الذي تم توزيعه سابقاً)
+                $oldCompanyPercentage = $companyOwner->company_percentage ?? 0;
+                $oldWorkerPercentage = $companyOwner->delivery_worker_percentage ?? 0;
+                
+                $oldCompanyAmount = round((abs($difference) * $oldCompanyPercentage) / 100, 2);
+                $oldWorkerAmount = round((abs($difference) * $oldWorkerPercentage) / 100, 2);
+                $oldNetAmount = round(abs($difference) - $oldCompanyAmount - $oldWorkerAmount, 2);
+                
+                // خصم نسبة الشركة من محفظة الأرباح
+                if ($oldCompanyAmount > 0) {
+                    $this->walletService->deduct(
+                        $companyOwner->id,
+                        $oldCompanyAmount,
+                        'company_profit_weight_refund',
+                        $parcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Company profit refund (' . $oldCompanyPercentage . '%) from weight adjustment of parcel #' . $parcel->id,
+                        'profits'
+                    );
+                }
+                
+                // خصم نسبة التوصيل من محفظة التكاليف
+                if ($oldWorkerAmount > 0) {
+                    $this->walletService->deduct(
+                        $companyOwner->id,
+                        $oldWorkerAmount,
+                        'delivery_commission_weight_refund',
+                        $parcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Delivery commission refund (' . $oldWorkerPercentage . '%) from weight adjustment of parcel #' . $parcel->id,
+                        'costs'
+                    );
+                }
+                
+                // خصم الصافي من محفظة التكاليف
+                if ($oldNetAmount > 0) {
+                    $this->walletService->deduct(
+                        $companyOwner->id,
+                        $oldNetAmount,
+                        'parcel_delivery_fee_weight_refund',
+                        $parcel->id,
+                        \App\Models\Backend\Parcel::class,
+                        'Net delivery fee refund from weight adjustment of parcel #' . $parcel->id,
+                        'costs'
+                    );
+                }
+                
+                // تحديث تفاصيل التوزيع في الطلب
+                $parcel->update([
+                    'company_profit_amount' => max(0, ($parcel->company_profit_amount ?? 0) - $oldCompanyAmount),
+                    'worker_commission_amount' => max(0, ($parcel->worker_commission_amount ?? 0) - $oldWorkerAmount),
+                    'net_delivery_amount' => max(0, ($parcel->net_delivery_amount ?? 0) - $oldNetAmount),
+                ]);
+            }
         }
 
-         $parcel->update([
+        // ========== تحديث بيانات الطرد ==========
+        $parcel->update([
             'weight' => $newWeight,
             'delivery_charge' => $newCharge,
             'calculate_delivery_charge' => $newCharge,

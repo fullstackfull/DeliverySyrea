@@ -287,7 +287,12 @@
                             </a>
                         </li>
 
-
+                        <li class="nav-item">
+    <a class="nav-link {{ request()->is('admin/company-transactions*') ? 'active' : '' }}"
+        href="{{ url('admin/company-transactions') }}">
+        <i class="fa fa-exchange-alt"></i> Company Transactions
+    </a>
+</li>
                         {{-- ========================================== --}}
 {{-- تم إخفاء خانة wallet_request القديمة --}}
 {{-- ========================================== --}}

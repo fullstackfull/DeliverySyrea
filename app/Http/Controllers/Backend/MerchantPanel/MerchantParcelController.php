@@ -25,7 +25,7 @@ use App\Models\Backend\ParcelEvent;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
-
+use App\Models\PickupCenter; 
 class MerchantParcelController extends Controller
 {
     /**
@@ -70,22 +70,56 @@ class MerchantParcelController extends Controller
         }
     }
 
-    public function create()
-    {
-        $userID = Auth::user()->id;
-        $merchant = $this->repo->getMerchant($userID);
-        $shops = $this->repo->getShops($merchant->id);
-        $merchantShop = $shops[0];
-        $deliveryCategories = $this->repo->deliveryCategories();
-        $deliveryCharges = $this->repo->deliveryCharges();
-        $packagings = $this->repo->packaging();
-        $deliveryTypes      = $this->repo->deliveryTypes();
-   /* new code */
-              $deliverycompany      = $this->repo->deliverycompany(); 
+//     public function create()
+//     {
+//         $userID = Auth::user()->id;
+//         $merchant = $this->repo->getMerchant($userID);
+//         $shops = $this->repo->getShops($merchant->id);
+//         $merchantShop = $shops[0];
+//         $deliveryCategories = $this->repo->deliveryCategories();
+//         $deliveryCharges = $this->repo->deliveryCharges();
+//         $packagings = $this->repo->packaging();
+//         $deliveryTypes      = $this->repo->deliveryTypes();
+//    /* new code */
+//               $deliverycompany      = $this->repo->deliverycompany(); 
        
-        return view('backend.merchant_panel.parcel.create',compact('deliverycompany','merchant','merchantShop','deliveryTypes','shops','deliveryCategories','deliveryCharges','packagings'));
+//         return view('backend.merchant_panel.parcel.create',compact('deliverycompany','merchant','merchantShop','deliveryTypes','shops','deliveryCategories','deliveryCharges','packagings'));
+//     }
+    public function create()
+{
+    $userID = Auth::user()->id;
+    $merchant = $this->repo->getMerchant($userID);
+    $shops = $this->repo->getShops($merchant->id);
+    $merchantShop = $shops[0];
+    $deliveryCategories = $this->repo->deliveryCategories();
+    $deliveryCharges = $this->repo->deliveryCharges();
+    $packagings = $this->repo->packaging();
+    $deliveryTypes = $this->repo->deliveryTypes();
+    $deliverycompany = $this->repo->deliverycompany(); 
+    
+    // ========== جلب الشركة المرتبطة بالتاجر ==========
+    $company = null;
+    $companyDeliveryId = 0; // القيمة الافتراضية
+    
+    if ($merchant->company_id) {
+        $company = \App\Models\User::find($merchant->company_id);
+        if ($company) {
+            $companyDeliveryId = $company->company_delivery_id ?? 0;
+        }
+    }
+    // ================================================
+    
+    $pickupCenters = collect();
+    if ($companyDeliveryId == 1) {
+        $pickupCenters = \App\Models\PickupCenter::where('status', 1)->get();
     }
 
+    return view('backend.merchant_panel.parcel.create', compact(
+        'deliverycompany', 'merchant', 'merchantShop', 'deliveryTypes', 
+        'shops', 'deliveryCategories', 'deliveryCharges', 'packagings', 
+        'pickupCenters', 'companyDeliveryId' // تمرير المتغير الجديد
+    ));
+}
     public function store(StoreRequest $request)
     {
 

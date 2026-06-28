@@ -45,4 +45,19 @@ public function transactions()
             ['balance' => 0.00, 'status' => 'active']
         );
     }
+    public static function getProfitsWallet($userId, $currency = 'USD')
+    {
+        return self::firstOrCreate(
+            ['user_id' => $userId, 'type' => 'profits', 'currency' => $currency],
+            ['balance' => 0.00, 'status' => 'active']
+        );
+    }
+
+    public static function getCostsWallet($userId, $currency = 'USD')
+    {
+        return self::firstOrCreate(
+            ['user_id' => $userId, 'type' => 'costs', 'currency' => $currency],
+            ['balance' => 0.00, 'status' => 'active']
+        );
+    }
 }
