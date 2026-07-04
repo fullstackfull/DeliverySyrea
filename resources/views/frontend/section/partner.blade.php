@@ -2,11 +2,13 @@
 <section class="section" id="partners" style="background: #fff;">
     <div class="container">
         
-        <!-- Section Head -->
+       <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center;">
-                <span class="lang-en">Trusted Partners</span>
+                <span class="lang-ar">{{ __('levels.trusted_partners') }}</span>
+                <span class="lang-en">{{ __('levels.trusted_partners') }}</span>
             </span>
+            <h2 class="lang-ar">{{ __('levels.our_partner') }}</h2>
             <h2 class="lang-en">{{ __('levels.our_partner') }}</h2>
         </div>
 

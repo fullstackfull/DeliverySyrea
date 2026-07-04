@@ -5,38 +5,51 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center;">
-                <span class="lang-en">Store Integrations</span>
+                <span class="lang-ar">{{ __('levels.store_integrations') }}</span>
+                <span class="lang-en">{{ __('levels.store_integrations') }}</span>
             </span>
-            <h2 class="lang-en">Connect your online store — orders flow in automatically</h2>
-            <p class="lang-en">Link your e-commerce store to Delivery Syria and turn every new order into a ready-to-ship parcel — no manual entry.</p>
+            <h2 class="lang-ar">{{ __('levels.connect_online_store') }}</h2>
+            <h2 class="lang-en">{{ __('levels.connect_online_store') }}</h2>
+            <p class="lang-ar">{{ __('levels.integrations_description') }}</p>
+            <p class="lang-en">{{ __('levels.integrations_description') }}</p>
         </div>
 
         <!-- Integrations Grid -->
         <div class="int-grid">
             <div class="int-card">
                 <div class="logo-badge" style="background:#5B2D90">Zid</div>
+                <h3 class="lang-ar">زد</h3>
                 <h3 class="lang-en">Zid</h3>
-                <p class="lang-en">Sync your Zid store orders directly into your parcel list.</p>
+                <p class="lang-ar">{{ __('levels.zid_description') }}</p>
+                <p class="lang-en">{{ __('levels.zid_description') }}</p>
             </div>
             <div class="int-card">
                 <div class="logo-badge" style="background:#0EA5A4">Salla</div>
+                <h3 class="lang-ar">سلة</h3>
                 <h3 class="lang-en">Salla</h3>
-                <p class="lang-en">Automatic order import and shipment status updates for Salla stores.</p>
+                <p class="lang-ar">{{ __('levels.salla_description') }}</p>
+                <p class="lang-en">{{ __('levels.salla_description') }}</p>
             </div>
             <div class="int-card">
                 <div class="logo-badge" style="background:#95BF47">S</div>
+                <h3 class="lang-ar">شوبيفاي</h3>
                 <h3 class="lang-en">Shopify</h3>
-                <p class="lang-en">Connect Shopify and create parcels from new orders instantly.</p>
+                <p class="lang-ar">{{ __('levels.shopify_description') }}</p>
+                <p class="lang-en">{{ __('levels.shopify_description') }}</p>
             </div>
             <div class="int-card">
                 <div class="logo-badge" style="background:#7F54B3">W</div>
+                <h3 class="lang-ar">ووكومرس</h3>
                 <h3 class="lang-en">WooCommerce</h3>
-                <p class="lang-en">Plug into your WordPress store and ship WooCommerce orders seamlessly.</p>
+                <p class="lang-ar">{{ __('levels.woocommerce_description') }}</p>
+                <p class="lang-en">{{ __('levels.woocommerce_description') }}</p>
             </div>
             <div class="int-card">
                 <div class="logo-badge" style="background:#191512">API</div>
+                <h3 class="lang-ar">واجهة API مفتوحة</h3>
                 <h3 class="lang-en">Open API</h3>
-                <p class="lang-en">A documented REST API to build your own custom integration.</p>
+                <p class="lang-ar">{{ __('levels.open_api_description') }}</p>
+                <p class="lang-en">{{ __('levels.open_api_description') }}</p>
             </div>
         </div>
 
@@ -46,8 +59,11 @@
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 16v-4M12 8h.01"/>
             </svg>
+            <div class="lang-ar">
+                <b>{{ __('levels.how_it_works') }}</b> {{ __('levels.how_it_works_text') }}
+            </div>
             <div class="lang-en">
-                <b>How it works:</b> connect your store once, and every new order is pushed to Delivery Syria as a parcel with the customer's details. Tracking updates are synced back to your store automatically — so your customers always know where their order is.
+                <b>{{ __('levels.how_it_works') }}</b> {{ __('levels.how_it_works_text') }}
             </div>
         </div>
 

@@ -1,4 +1,3 @@
-
 <section class="hero">
     <div class="container hero-grid">
         
@@ -6,30 +5,38 @@
         <div>
             {{-- Eyebrow --}}
             <span class="eyebrow" style="color:#F8A47F">
-                <span class="lang-en">Cloud Courier Management Platform</span>
+                <span class="lang-ar">{{ __('levels.cloud_courier_platform') }}</span>
+                <span class="lang-en">{{ __('levels.cloud_courier_platform') }}</span>
             </span>
 
-            {{-- Main Title --}}
-            <h1 class="lang-en">
-                {{ section(\App\Enums\SectionType::BANNER,'title_1') }}<br>
-                <em>{{ section(\App\Enums\SectionType::BANNER,'title_2') }}</em><br>
-                {{ section(\App\Enums\SectionType::BANNER,'title_3') }}
-            </h1>
+           {{-- Main Title --}}
+<h1>
+    <span class="lang-ar">
+        {{ __('levels.hero_title_1') }}<br>
+        <em>{{ __('levels.hero_title_2') }}</em><br>
+        {{ __('levels.hero_title_3') }}
+    </span>
+    <span class="lang-en">
+        {{ __('levels.hero_title_1_en') }}<br>
+        <em>{{ __('levels.hero_title_2_en') }}</em><br>
+        {{ __('levels.hero_title_3_en') }}
+    </span>
+</h1>
 
-            {{-- Subtitle / Lead --}}
-            <p class="lead lang-en">
-                {{ section(\App\Enums\SectionType::BANNER,'sub_title') }}
-            </p>
+{{-- Subtitle / Lead --}}
+<p class="lead">
+    <span class="lang-ar">{{ __('levels.hero_subtitle') }}</span>
+    <span class="lang-en">{{ __('levels.hero_subtitle_en') }}</span>
+</p>
 
             {{-- Tracking Form --}}
             <form class="track-form" action="{{ route('tracking.index') }}" method="get">
                 <input type="text" 
                        name="tracking_id" 
-                       class="lang-en" 
                        placeholder="{{ __('levels.enter_tracking_id') }}" 
                        aria-label="Tracking ID">
                 <button type="submit" class="btn">
-                    <span class="lang-en">{{ __('levels.track_now') }}</span>
+                    {{ __('levels.track_now') }}
                 </button>
             </form>
 
@@ -37,19 +44,23 @@
             <div class="hero-stats">
                 <div>
                     <b>3</b>
-                    <span class="lang-en">Dedicated panels</span>
+                    <span class="lang-ar">{{ __('levels.dedicated_panels') }}</span>
+                    <span class="lang-en">{{ __('levels.dedicated_panels') }}</span>
                 </div>
                 <div>
                     <b>+100</b>
-                    <span class="lang-en">Operational features</span>
+                    <span class="lang-ar">{{ __('levels.operational_features') }}</span>
+                    <span class="lang-en">{{ __('levels.operational_features') }}</span>
                 </div>
                 <div>
                     <b>24/7</b>
-                    <span class="lang-en">Live parcel tracking</span>
+                    <span class="lang-ar">{{ __('levels.live_tracking') }}</span>
+                    <span class="lang-en">{{ __('levels.live_tracking') }}</span>
                 </div>
                 <div>
                     <b>COD</b>
-                    <span class="lang-en">Cash on delivery</span>
+                    <span class="lang-ar">{{ __('levels.cash_on_delivery') }}</span>
+                    <span class="lang-en">{{ __('levels.cash_on_delivery') }}</span>
                 </div>
             </div>
         </div>
@@ -174,7 +185,6 @@
         align-items: center;
     }
 
-    /* ===== DS Logo Image ===== */
     .ds-logo {
         max-width: 320px;
         max-height: 320px;
@@ -185,18 +195,17 @@
         filter: drop-shadow(0 30px 70px -20px rgba(241,90,36,.55));
     }
 
-        /* ===== Speed Trail ===== */
-        /* ===== Speed Trail ===== */
     .speed-trail {
         position: absolute;
         right: 100%;           
         transform: translate(4.3rem, -50%); 
         top: 50%;
-        width: 11.25rem;      /* تحويل 180px إلى rem (180/16) */
-        height: 7.5rem;       /* تحويل 120px إلى rem (120/16) */
+        width: 11.25rem;
+        height: 7.5rem;
         z-index: 1;
         overflow: visible !important; 
     }
+
     .trail-line {
         position: absolute;
         height: 5px;
@@ -289,4 +298,4 @@
             display: none;
         }
     }
-</style>'''
+</style>

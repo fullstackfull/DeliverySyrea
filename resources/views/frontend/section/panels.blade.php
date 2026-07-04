@@ -5,10 +5,13 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center; color: #F8A47F;">
-                <span class="lang-en">Three Control Panels</span>
+                <span class="lang-ar">{{ __('levels.three_control_panels') }}</span>
+                <span class="lang-en">{{ __('levels.three_control_panels') }}</span>
             </span>
-            <h2 class="lang-en" style="color: #fff;">A dedicated panel for every role</h2>
-            <p class="lang-en" style="color: #B8ADA4;">Separate permissions and a tailored experience for the admin, the courier company, and the merchant.</p>
+            <h2 class="lang-ar" style="color: #fff;">{{ __('levels.dedicated_panel_every_role') }}</h2>
+            <h2 class="lang-en" style="color: #fff;">{{ __('levels.dedicated_panel_every_role') }}</h2>
+            <p class="lang-ar" style="color: #B8ADA4;">{{ __('levels.panels_description') }}</p>
+            <p class="lang-en" style="color: #B8ADA4;">{{ __('levels.panels_description') }}</p>
         </div>
 
         <!-- Panels Grid -->
@@ -16,40 +19,61 @@
             
             <!-- Admin Panel -->
             <div class="panel-card">
-                <span class="tag">ADMIN PANEL</span>
-                <h3 class="lang-en">Platform Admin</h3>
-                <p class="lang-en">Full platform control: companies, subscriptions, plans and content.</p>
-                <ul class="lang-en">
-                    <li>Companies, subscriptions & plans</li>
-                    <li>Users, roles & permissions</li>
-                    <li>Frontend website & content setup</li>
-                    <li>General settings & database backup</li>
+                <span class="tag lang-ar">{{ __('levels.admin_panel_tag') }}</span>
+                <span class="tag lang-en">{{ __('levels.admin_panel_tag') }}</span>
+                <h3 class="lang-ar">{{ __('levels.platform_admin') }}</h3>
+                <h3 class="lang-en">{{ __('levels.platform_admin') }}</h3>
+                <p class="lang-ar">{{ __('levels.platform_admin_desc') }}</p>
+                <p class="lang-en">{{ __('levels.platform_admin_desc') }}</p>
+                <ul>
+                    <li class="lang-ar">{{ __('levels.admin_item_1') }}</li>
+                    <li class="lang-ar">{{ __('levels.admin_item_2') }}</li>
+                    <li class="lang-ar">{{ __('levels.admin_item_3') }}</li>
+                    <li class="lang-ar">{{ __('levels.admin_item_4') }}</li>
+                    <li class="lang-en">{{ __('levels.admin_item_1') }}</li>
+                    <li class="lang-en">{{ __('levels.admin_item_2') }}</li>
+                    <li class="lang-en">{{ __('levels.admin_item_3') }}</li>
+                    <li class="lang-en">{{ __('levels.admin_item_4') }}</li>
                 </ul>
             </div>
 
             <!-- Company Panel -->
             <div class="panel-card">
-                <span class="tag">COMPANY PANEL</span>
-                <h3 class="lang-en">Courier Company</h3>
-                <p class="lang-en">The operational core: parcels, delivery men, branches, finance and reports.</p>
-                <ul class="lang-en">
-                    <li>Parcels from pickup to delivery</li>
-                    <li>Delivery men, branches & merchants</li>
-                    <li>Accounting, wallets & payroll</li>
-                    <li>Reports & push notifications</li>
+                <span class="tag lang-ar">{{ __('levels.company_panel_tag') }}</span>
+                <span class="tag lang-en">{{ __('levels.company_panel_tag') }}</span>
+                <h3 class="lang-ar">{{ __('levels.courier_company') }}</h3>
+                <h3 class="lang-en">{{ __('levels.courier_company') }}</h3>
+                <p class="lang-ar">{{ __('levels.courier_company_desc') }}</p>
+                <p class="lang-en">{{ __('levels.courier_company_desc') }}</p>
+                <ul>
+                    <li class="lang-ar">{{ __('levels.company_item_1') }}</li>
+                    <li class="lang-ar">{{ __('levels.company_item_2') }}</li>
+                    <li class="lang-ar">{{ __('levels.company_item_3') }}</li>
+                    <li class="lang-ar">{{ __('levels.company_item_4') }}</li>
+                    <li class="lang-en">{{ __('levels.company_item_1') }}</li>
+                    <li class="lang-en">{{ __('levels.company_item_2') }}</li>
+                    <li class="lang-en">{{ __('levels.company_item_3') }}</li>
+                    <li class="lang-en">{{ __('levels.company_item_4') }}</li>
                 </ul>
             </div>
 
             <!-- Merchant Panel -->
             <div class="panel-card">
-                <span class="tag">MERCHANT PANEL</span>
-                <h3 class="lang-en">Merchant</h3>
-                <p class="lang-en">Everything merchants need to follow shipments and money with full transparency.</p>
-                <ul class="lang-en">
-                    <li>Create, import & track parcels</li>
-                    <li>E-wallet & instant payouts</li>
-                    <li>Invoices, statements & reports</li>
-                    <li>Pickup points & payment accounts</li>
+                <span class="tag lang-ar">{{ __('levels.merchant_panel_tag') }}</span>
+                <span class="tag lang-en">{{ __('levels.merchant_panel_tag') }}</span>
+                <h3 class="lang-ar">{{ __('levels.merchant') }}</h3>
+                <h3 class="lang-en">{{ __('levels.merchant') }}</h3>
+                <p class="lang-ar">{{ __('levels.merchant_desc') }}</p>
+                <p class="lang-en">{{ __('levels.merchant_desc') }}</p>
+                <ul>
+                    <li class="lang-ar">{{ __('levels.merchant_item_1') }}</li>
+                    <li class="lang-ar">{{ __('levels.merchant_item_2') }}</li>
+                    <li class="lang-ar">{{ __('levels.merchant_item_3') }}</li>
+                    <li class="lang-ar">{{ __('levels.merchant_item_4') }}</li>
+                    <li class="lang-en">{{ __('levels.merchant_item_1') }}</li>
+                    <li class="lang-en">{{ __('levels.merchant_item_2') }}</li>
+                    <li class="lang-en">{{ __('levels.merchant_item_3') }}</li>
+                    <li class="lang-en">{{ __('levels.merchant_item_4') }}</li>
                 </ul>
             </div>
 

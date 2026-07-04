@@ -3,11 +3,14 @@
     <div class="container">
         <div class="cta">
             <div>
-                <h2 class="lang-en">Ready to take your delivery company to the next level?</h2>
-                <p class="lang-en">Start with a 7-day free trial — no credit card required.</p>
+                <h2 class="lang-ar">{{ __('levels.cta_title') }}</h2>
+                <h2 class="lang-en">{{ __('levels.cta_title') }}</h2>
+                <p class="lang-ar">{{ __('levels.cta_description') }}</p>
+                <p class="lang-en">{{ __('levels.cta_description') }}</p>
             </div>
             <a class="btn cta-btn" href="{{ url('/#pricing') }}">
-                <span class="lang-en">See plans & pricing</span>
+                <span class="lang-ar">{{ __('levels.see_plans_pricing') }}</span>
+                <span class="lang-en">{{ __('levels.see_plans_pricing') }}</span>
             </a>
         </div>
     </div>

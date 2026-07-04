@@ -454,4 +454,228 @@ return [
     'paymob_iframe_id'       => 'Iframe ID',
     'paymob_integration_id'  => 'Integration ID',
     'paymob_hmac'            => 'HMAC',
+
+    // Hero Section
+    'cloud_courier_platform' => 'Cloud Courier Management Platform',
+    'enter_tracking_id' => 'Enter tracking ID',
+    'track_now' => 'Track Now',
+    'dedicated_panels' => 'Dedicated panels',
+    'operational_features' => 'Operational features',
+    'live_tracking' => 'Live parcel tracking',
+    'cash_on_delivery' => 'Cash on delivery',
+    
+     // Hero Section Titles
+    'hero_title_1_en'    => 'Sub-domain Based',
+    'hero_title_2_en'    => 'Company Manage',
+    'hero_title_3_en'    => 'Without Hassle',
+    'hero_subtitle_en'   => 'We Committed to delivery - Make easy Efficient and quality delivery.',
+
+     'our_achievements'   => 'Our Achievements',
+    'happy_achievement'  => 'Our Happy Achievements', 
+
+     // Mobile Apps Section
+    'mobile_apps'              => 'Mobile Apps',
+    'download_app_for_role'    => 'Download the app for your role',
+    'apps_description'         => 'Three dedicated apps — for the merchant, the driver, and the shipping company — so your whole operation runs from the pocket.',
+    
+    'merchant_app'             => 'Merchant App',
+    'merchant_app_desc'        => 'Create and import parcels, follow your wallet and invoices, request pickups and track every shipment — from your phone.',
+    
+    'driver_app'               => 'Driver App',
+    'driver_app_desc'          => 'Receive assigned parcels, navigate with maps, update delivery statuses on the go, and collect COD with a full daily log.',
+    
+    'shipping_company_app'     => 'Shipping Company App',
+    'shipping_company_desc'    => 'Run your operation anywhere: monitor parcels and branches, assign delivery men, approve payouts and view live reports.',
+    
+    'get_it_on'                => 'Get it on',
+    'google_play'              => 'Google Play',
+    'download_on_the'          => 'Download on the',
+    'app_store'                => 'App Store',
+
+     // Blogs Section
+    'from_the_blog'        => 'From the Blog',
+    'blogs'                => 'Blogs',
+    'blogs_description'    => 'Insights, guides, and news for the delivery industry.',
+    'view_all_posts'       => 'View all posts',
+    'article'              => 'Article',
+    'read_more'            => 'Read more',
+
+    'cta_title'            => 'Ready to take your delivery company to the next level?',
+    'cta_description'      => 'Start with a 7-day free trial — no credit card required.',
+    'see_plans_pricing'    => 'See plans & pricing',
+
+    // Features Section - Headers
+    'full_feature_set'           => 'Full Feature Set',
+    'explore_panels'             => 'Explore every panel in detail',
+    'features_description'       => 'Over 100 features across the three panels, plus platform-wide extras.',
+    
+    // Features Section - Tabs
+    'admin_panel'                => 'Admin Panel',
+    'company_panel'              => 'Company Panel',
+    'merchant_panel'             => 'Merchant Panel',
+    'more_features'              => 'More Features',
+    
+    // Admin Panel Groups
+    'management_monitoring'      => 'Management & Monitoring',
+    'users_permissions'          => 'Users & Permissions',
+    'companies_plans'            => 'Companies & Plans',
+    'website_settings'           => 'Website & Settings',
+    
+    // Admin Panel Items
+    'admin_item_1'               => 'Total summary in the dashboard',
+    'admin_item_2'               => 'Full support ticket system',
+    'admin_item_3'               => 'Subscription history with filtering',
+    'admin_item_4'               => 'User management with permissions',
+    'admin_item_5'               => 'Role & permission management',
+    'admin_item_6'               => 'Designation & department management',
+    'admin_item_7'               => 'Company management with subscriptions',
+    'admin_item_8'               => 'Plan management with module-wise permissions',
+    'admin_item_9'               => 'Frontend web setup: social links, services, FAQ, partners, blogs',
+    'admin_item_10'              => 'General settings & SMS settings',
+    'admin_item_11'              => 'Currency management',
+    'admin_item_12'              => 'Database backup',
+    
+    // Company Panel Groups
+    'dashboard_operations'       => 'Dashboard & Daily Operations',
+    'parcel_management'          => 'Parcel Management',
+    'team_branches'              => 'Team & Branches',
+    'finance_accounting'         => 'Finance & Accounting',
+    
+    // Company Panel Items
+    'company_item_1'             => 'Total summary in the dashboard',
+    'company_item_2'             => 'Unified center for all notifications',
+    'company_item_3'             => 'To-do list for the team',
+    'company_item_4'             => 'Detailed activity logs',
+    'company_item_5'             => 'Support ticket system',
+    'company_item_6'             => 'Parcel management with full detail view',
+    'company_item_7'             => 'Parcel priority with Google Maps display',
+    'company_item_8'             => 'Real-time parcel tracking system',
+    'company_item_9'             => 'Parcel print & label printing with barcode',
+    'company_item_10'            => 'Parcel clone system & bulk import',
+    'company_item_11'            => 'Pickup request management (Regular & Express)',
+    'company_item_12'            => 'Delivery man management',
+    'company_item_13'            => 'Branch management with payments & lists',
+    'company_item_14'            => 'User management with fine-grained permissions',
+    'company_item_15'            => 'Payroll: salary generation & management',
+    'company_item_16'            => 'Assets management & category setup',
+    'company_item_17'            => 'Complete e-wallet system',
+    'company_item_18'            => 'Payment received list & online payout system',
+    'company_item_19'            => 'Accounts management & fund transfers',
+    'company_item_20'            => 'Income & expense management',
+    'company_item_21'            => 'All bank transactions list',
+    'company_item_22'            => 'Invoice lists: paid, pending & processing',
+    
+    // Merchant Panel Groups
+    'account_wallet'             => 'Account & Wallet',
+    'parcels_shipping'           => 'Parcels & Shipping',
+    'invoices_charges'           => 'Invoices & Charges',
+    'reports'                    => 'Reports',
+    
+    // Merchant Panel Items
+    'merchant_item_1'            => 'Total summary dashboard with charts',
+    'merchant_item_2'            => '"My Wallet" e-wallet system',
+    'merchant_item_3'            => 'Payment info: create, update & delete',
+    'merchant_item_4'            => 'Online payout via payment gateways',
+    'merchant_item_5'            => 'Profile update',
+    'merchant_item_6'            => 'Support tickets with replies',
+    'merchant_item_7'            => 'Parcel management & detail view',
+    'merchant_item_8'            => 'Bulk parcel import from Excel files',
+    'merchant_item_9'            => 'Parcel cloning for faster entry',
+    'merchant_item_10'           => 'Parcel tracking system',
+    'merchant_item_11'           => 'Pickup points management',
+    'merchant_item_12'           => 'Parcel bank account management',
+    'merchant_item_13'           => 'Invoice list: pending, processing & unpaid',
+    'merchant_item_14'           => 'Payment received list',
+    'merchant_item_15'           => 'COD charges list',
+    'merchant_item_16'           => 'Delivery charges list',
+    'merchant_item_17'           => 'Available offers list',
+    'merchant_item_18'           => 'Parcel status reports',
+    'merchant_item_19'           => 'Total summary reports',
+    'merchant_item_20'           => 'Account transaction reports',
+    'merchant_item_21'           => 'Statements reports',
+    
+    // More Features Groups
+    'export_documents'           => 'Export & Documents',
+    'security_automation'        => 'Security & Automation',
+    'visual_analytics'           => 'Visual Analytics',
+    'built_to_scale'             => 'Built to Scale',
+    
+    // More Features Items
+    'more_item_1'                => 'Excel file download',
+    'more_item_2'                => 'CSV file download',
+    'more_item_3'                => 'PDF file download',
+    'more_item_4'                => 'Invoices sent automatically by email',
+    'more_item_5'                => 'Verification codes sent via SMS',
+    'more_item_6'                => 'Database backups auto-sent to email',
+    'more_item_7'                => 'Cash received from delivery men in the branch panel',
+    'more_item_8'                => 'Income / expense charts',
+    'more_item_9'                => 'Parcel status charts',
+    'more_item_10'               => 'Visual summaries in every panel',
+    'more_item_11'               => 'Addons system to extend the platform',
+    'more_item_12'               => 'Flexible plans with module-wise permissions',
+    'more_item_13'               => 'Customizable colors & branding from settings',
+
+     // Store Integrations Section
+    'store_integrations'         => 'Store Integrations',
+    'connect_online_store'       => 'Connect your online store — orders flow in automatically',
+    'integrations_description'   => 'Link your e-commerce store to Delivery Syria and turn every new order into a ready-to-ship parcel — no manual entry.',
+    
+    'zid_description'            => 'Sync your Zid store orders directly into your parcel list.',
+    'salla_description'          => 'Automatic order import and shipment status updates for Salla stores.',
+    'shopify_description'        => 'Connect Shopify and create parcels from new orders instantly.',
+    'woocommerce_description'    => 'Plug into your WordPress store and ship WooCommerce orders seamlessly.',
+    'open_api_description'       => 'A documented REST API to build your own custom integration.',
+    
+    'how_it_works'               => 'How it works:',
+    'how_it_works_text'          => 'Connect your store once, and every new order is pushed to Delivery Syria as a parcel with the customer\'s details. Tracking updates are synced back to your store automatically — so your customers always know where their order is.',
+    // Three Panels Section
+    'three_control_panels'       => 'Three Control Panels',
+    'dedicated_panel_every_role' => 'A dedicated panel for every role',
+    'panels_description'         => 'Separate permissions and a tailored experience for the admin, the courier company, and the merchant.',
+    
+    // Admin Panel
+    'admin_panel_tag'            => 'ADMIN PANEL',
+    'platform_admin'             => 'Platform Admin',
+    'platform_admin_desc'        => 'Full platform control: companies, subscriptions, plans and content.',
+    'admin_item_1'               => 'Companies, subscriptions & plans',
+    'admin_item_2'               => 'Users, roles & permissions',
+    'admin_item_3'               => 'Frontend website & content setup',
+    'admin_item_4'               => 'General settings & database backup',
+    
+    // Company Panel
+    'company_panel_tag'          => 'COMPANY PANEL',
+    'courier_company'            => 'Courier Company',
+    'courier_company_desc'       => 'The operational core: parcels, delivery men, branches, finance and reports.',
+    'company_item_1'             => 'Parcels from pickup to delivery',
+    'company_item_2'             => 'Delivery men, branches & merchants',
+    'company_item_3'             => 'Accounting, wallets & payroll',
+    'company_item_4'             => 'Reports & push notifications',
+    
+    // Merchant Panel
+    'merchant_panel_tag'         => 'MERCHANT PANEL',
+    'merchant'                   => 'Merchant',
+    'merchant_desc'              => 'Everything merchants need to follow shipments and money with full transparency.',
+    'merchant_item_1'            => 'Create, import & track parcels',
+    'merchant_item_2'            => 'E-wallet & instant payouts',
+    'merchant_item_3'            => 'Invoices, statements & reports',
+    'merchant_item_4'            => 'Pickup points & payment accounts',
+
+    'trusted_partners'           => 'Trusted Partners',
+    'our_partner'                => 'Our Partners',
+
+     // Pricing Section
+    'pricing_plans'            => 'Pricing Plans',
+    'pricing'                  => 'Pricing',
+    'when_billed_annually'     => 'when billed annually',
+    'total_parcel_count'       => 'Total parcel count',
+    'more_modules'             => 'More modules',
+    'subscribe'                => 'Subscribe',
+
+    // Why Choose Us Section
+    'why_delivery_syria'         => 'Why Delivery Syria',
+    'why'                        => 'Why',
+    'why_choose_us'              => 'Why Choose Us',
+    'why_description'            => 'Built to cover the full parcel lifecycle — from pickup request to merchant settlement.',
+
 ];
+

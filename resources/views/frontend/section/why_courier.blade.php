@@ -4,11 +4,15 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center;">
-                <span class="lang-en">Why Delivery Syria</span>
+                <span class="lang-ar">{{ __('levels.why_delivery_syria') }}</span>
+                <span class="lang-en">{{ __('levels.why_delivery_syria') }}</span>
             </span>
-            <h2 class="lang-en">{{ __('levels.why') }} Choose Us</h2>
-            <p class="lang-en">Built to cover the full parcel lifecycle — from pickup request to merchant settlement.</p>
+            <h2 class="lang-ar">{{ __('levels.why_choose_us') }}</h2>
+            <h2 class="lang-en">{{ __('levels.why_choose_us') }}</h2>
+            <p class="lang-ar">{{ __('levels.why_description') }}</p>
+            <p class="lang-en">{{ __('levels.why_description') }}</p>
         </div>
+
 
         <!-- Why Courier Grid -->
         <div class="why-grid">

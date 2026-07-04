@@ -5,8 +5,10 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center;">
-                <span class="lang-en">Pricing Plans</span>
+                <span class="lang-ar">{{ __('levels.pricing_plans') }}</span>
+                <span class="lang-en">{{ __('levels.pricing_plans') }}</span>
             </span>
+            <h2 class="lang-ar">{{ settings()->name }} {{ __('levels.pricing') }}</h2>
             <h2 class="lang-en">{{ settings()->name }} {{ __('levels.pricing') }}</h2>
         </div>
 
@@ -29,7 +31,10 @@
                         <span class="plan-cycle">
                             / {{ @$plan->intval_name }}
                             <br>
-                            <small style="font-size: 0.85em; color: var(--muted); font-weight: 500;">when billed annually</small>
+                            <small style="font-size: 0.85em; color: var(--muted); font-weight: 500;">
+                                <span class="lang-ar">{{ __('levels.when_billed_annually') }}</span>
+                                <span class="lang-en">{{ __('levels.when_billed_annually') }}</span>
+                            </small>
                         </span>
                     </div>
 
@@ -38,7 +43,10 @@
                         <!-- Highlighted Feature: Parcel Count -->
                         <li class="feature-item highlight">
                             <span class="status-icon">★</span>
-                            <span>Total parcel count {{ @$plan->parcel_count }}</span>
+                            <span>
+                                <span class="lang-ar">{{ __('levels.total_parcel_count') }} {{ @$plan->parcel_count }}</span>
+                                <span class="lang-en">{{ __('levels.total_parcel_count') }} {{ @$plan->parcel_count }}</span>
+                            </span>
                         </li>
 
                         <!-- Modules Loop (Preserved Logic 100%) -->
@@ -65,7 +73,10 @@
 
                     <!-- Card Footer: Action Button -->
                     <div class="pricing-footer">
-                        <a class="btn btn-pricing" href="{{ route('register') }}">Subscribe</a> 
+                        <a class="btn btn-pricing" href="{{ route('register') }}">
+                            <span class="lang-ar">{{ __('levels.subscribe') }}</span>
+                            <span class="lang-en">{{ __('levels.subscribe') }}</span>
+                        </a> 
                     </div>
 
                 </div>

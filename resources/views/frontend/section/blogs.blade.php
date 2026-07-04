@@ -2,17 +2,21 @@
 <section class="section" id="blogs">
     <div class="container">
         
-        <!-- Section Head -->
+         <!-- Section Head -->
         <div class="section-head blog-head">
             <div>
                 <span class="eyebrow">
-                    <span class="lang-en">From the Blog</span>
+                    <span class="lang-ar">{{ __('levels.from_the_blog') }}</span>
+                    <span class="lang-en">{{ __('levels.from_the_blog') }}</span>
                 </span>
+                <h2 class="lang-ar">{{ __('levels.blogs') }}</h2>
                 <h2 class="lang-en">{{ __('levels.blogs') }}</h2>
-                <p class="lang-en">Insights, guides, and news for the delivery industry.</p>
+                <p class="lang-ar">{{ __('levels.blogs_description') }}</p>
+                <p class="lang-en">{{ __('levels.blogs_description') }}</p>
             </div>
             <a class="btn btn-ghost" href="{{ route('get.blogs') }}">
-                <span class="lang-en">View all posts</span>
+                <span class="lang-ar">{{ __('levels.view_all_posts') }}</span>
+                <span class="lang-en">{{ __('levels.view_all_posts') }}</span>
             </a>
         </div>
 
@@ -24,7 +28,8 @@
                     <!-- Cover Image with Category Badge -->
                     <div class="blog-cover" style="background-image: url('{{ $blog->image }}'); background-size: cover; background-position: center;">
                         <span class="cat">
-                            <span class="lang-en">Article</span>
+                            <span class="lang-ar">{{ __('levels.article') }}</span>
+                            <span class="lang-en">{{ __('levels.article') }}</span>
                         </span>
                     </div>
 
@@ -46,7 +51,8 @@
 
                         <!-- Read More Link -->
                         <span class="read">
-                            <span class="lang-en">Read more →</span>
+                            <span class="lang-ar">{{ __('levels.read_more') }} →</span>
+                            <span class="lang-en">{{ __('levels.read_more') }} →</span>
                         </span>
                     </div>
 

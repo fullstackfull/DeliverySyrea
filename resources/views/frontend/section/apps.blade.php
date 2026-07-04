@@ -5,10 +5,13 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center; color: #F8A47F;">
-                <span class="lang-en">Mobile Apps</span>
+                <span class="lang-ar">{{ __('levels.mobile_apps') }}</span>
+                <span class="lang-en">{{ __('levels.mobile_apps') }}</span>
             </span>
-            <h2 class="lang-en" style="color: #fff;">Download the app for your role</h2>
-            <p class="lang-en" style="color: #B8ADA4;">Three dedicated apps — for the merchant, the driver, and the shipping company — so your whole operation runs from the pocket.</p>
+            <h2 class="lang-ar" style="color: #fff;">{{ __('levels.download_app_for_role') }}</h2>
+            <h2 class="lang-en" style="color: #fff;">{{ __('levels.download_app_for_role') }}</h2>
+            <p class="lang-ar" style="color: #B8ADA4;">{{ __('levels.apps_description') }}</p>
+            <p class="lang-en" style="color: #B8ADA4;">{{ __('levels.apps_description') }}</p>
         </div>
 
         <!-- Apps Grid -->
@@ -22,21 +25,25 @@
                         <path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>
                     </svg>
                 </div>
-                <h3 class="lang-en">Merchant App</h3>
-                <p class="lang-en">Create and import parcels, follow your wallet and invoices, request pickups and track every shipment — from your phone.</p>
+                <h3 class="lang-ar">{{ __('levels.merchant_app') }}</h3>
+                <h3 class="lang-en">{{ __('levels.merchant_app') }}</h3>
+                <p class="lang-ar">{{ __('levels.merchant_app_desc') }}</p>
+                <p class="lang-en">{{ __('levels.merchant_app_desc') }}</p>
                 <div class="store-btns">
                     <a class="store-btn" href="#" aria-label="Google Play">
                         <i class="fab fa-google-play"></i>
                         <div>
-                            <small class="lang-en">Get it on</small>
-                            <b>Google Play</b>
+                            <small class="lang-ar">{{ __('levels.get_it_on') }}</small>
+                            <small class="lang-en">{{ __('levels.get_it_on') }}</small>
+                            <b>{{ __('levels.google_play') }}</b>
                         </div>
                     </a>
                     <a class="store-btn" href="#" aria-label="App Store">
                         <i class="fab fa-apple"></i>
                         <div>
-                            <small class="lang-en">Download on the</small>
-                            <b>App Store</b>
+                            <small class="lang-ar">{{ __('levels.download_on_the') }}</small>
+                            <small class="lang-en">{{ __('levels.download_on_the') }}</small>
+                            <b>{{ __('levels.app_store') }}</b>
                         </div>
                     </a>
                 </div>
@@ -50,21 +57,25 @@
                         <path d="M15 9h4l3 4v4h-7zM7.5 20.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18.5 20.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
                     </svg>
                 </div>
-                <h3 class="lang-en">Driver App</h3>
-                <p class="lang-en">Receive assigned parcels, navigate with maps, update delivery statuses on the go, and collect COD with a full daily log.</p>
+                <h3 class="lang-ar">{{ __('levels.driver_app') }}</h3>
+                <h3 class="lang-en">{{ __('levels.driver_app') }}</h3>
+                <p class="lang-ar">{{ __('levels.driver_app_desc') }}</p>
+                <p class="lang-en">{{ __('levels.driver_app_desc') }}</p>
                 <div class="store-btns">
                     <a class="store-btn" href="#" aria-label="Google Play">
                         <i class="fab fa-google-play"></i>
                         <div>
-                            <small class="lang-en">Get it on</small>
-                            <b>Google Play</b>
+                            <small class="lang-ar">{{ __('levels.get_it_on') }}</small>
+                            <small class="lang-en">{{ __('levels.get_it_on') }}</small>
+                            <b>{{ __('levels.google_play') }}</b>
                         </div>
                     </a>
                     <a class="store-btn" href="#" aria-label="App Store">
                         <i class="fab fa-apple"></i>
                         <div>
-                            <small class="lang-en">Download on the</small>
-                            <b>App Store</b>
+                            <small class="lang-ar">{{ __('levels.download_on_the') }}</small>
+                            <small class="lang-en">{{ __('levels.download_on_the') }}</small>
+                            <b>{{ __('levels.app_store') }}</b>
                         </div>
                     </a>
                 </div>
@@ -77,21 +88,25 @@
                         <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h2M9 13h2M13 9h2M13 13h2M11 21v-4h2v4"/>
                     </svg>
                 </div>
-                <h3 class="lang-en">Shipping Company App</h3>
-                <p class="lang-en">Run your operation anywhere: monitor parcels and branches, assign delivery men, approve payouts and view live reports.</p>
+                <h3 class="lang-ar">{{ __('levels.shipping_company_app') }}</h3>
+                <h3 class="lang-en">{{ __('levels.shipping_company_app') }}</h3>
+                <p class="lang-ar">{{ __('levels.shipping_company_desc') }}</p>
+                <p class="lang-en">{{ __('levels.shipping_company_desc') }}</p>
                 <div class="store-btns">
                     <a class="store-btn" href="#" aria-label="Google Play">
                         <i class="fab fa-google-play"></i>
                         <div>
-                            <small class="lang-en">Get it on</small>
-                            <b>Google Play</b>
+                            <small class="lang-ar">{{ __('levels.get_it_on') }}</small>
+                            <small class="lang-en">{{ __('levels.get_it_on') }}</small>
+                            <b>{{ __('levels.google_play') }}</b>
                         </div>
                     </a>
                     <a class="store-btn" href="#" aria-label="App Store">
                         <i class="fab fa-apple"></i>
                         <div>
-                            <small class="lang-en">Download on the</small>
-                            <b>App Store</b>
+                            <small class="lang-ar">{{ __('levels.download_on_the') }}</small>
+                            <small class="lang-en">{{ __('levels.download_on_the') }}</small>
+                            <b>{{ __('levels.app_store') }}</b>
                         </div>
                     </a>
                 </div>

@@ -5,25 +5,32 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center;">
-                <span class="lang-en">Full Feature Set</span>
+                <span class="lang-ar">{{ __('levels.full_feature_set') }}</span>
+                <span class="lang-en">{{ __('levels.full_feature_set') }}</span>
             </span>
-            <h2 class="lang-en">Explore every panel in detail</h2>
-            <p class="lang-en">Over 100 features across the three panels, plus platform-wide extras.</p>
+            <h2 class="lang-ar">{{ __('levels.explore_panels') }}</h2>
+            <h2 class="lang-en">{{ __('levels.explore_panels') }}</h2>
+            <p class="lang-ar">{{ __('levels.features_description') }}</p>
+            <p class="lang-en">{{ __('levels.features_description') }}</p>
         </div>
 
         <!-- Tabs Navigation -->
         <div class="tabs" role="tablist">
             <button class="tab-btn" role="tab" aria-selected="true" data-tab="t-admin">
-                <span class="lang-en">Admin Panel</span>
+                <span class="lang-ar">{{ __('levels.admin_panel') }}</span>
+                <span class="lang-en">{{ __('levels.admin_panel') }}</span>
             </button>
             <button class="tab-btn" role="tab" aria-selected="false" data-tab="t-company">
-                <span class="lang-en">Company Panel</span>
+                <span class="lang-ar">{{ __('levels.company_panel') }}</span>
+                <span class="lang-en">{{ __('levels.company_panel') }}</span>
             </button>
             <button class="tab-btn" role="tab" aria-selected="false" data-tab="t-merchant">
-                <span class="lang-en">Merchant Panel</span>
+                <span class="lang-ar">{{ __('levels.merchant_panel') }}</span>
+                <span class="lang-en">{{ __('levels.merchant_panel') }}</span>
             </button>
             <button class="tab-btn" role="tab" aria-selected="false" data-tab="t-more">
-                <span class="lang-en">More Features</span>
+                <span class="lang-ar">{{ __('levels.more_features') }}</span>
+                <span class="lang-en">{{ __('levels.more_features') }}</span>
             </button>
         </div>
 
@@ -33,45 +40,61 @@
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Management & Monitoring</span>
+                        <span class="lang-ar">{{ __('levels.management_monitoring') }}</span>
+                        <span class="lang-en">{{ __('levels.management_monitoring') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Total summary in the dashboard</li>
-                        <li>Full support ticket system</li>
-                        <li>Subscription history with filtering</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.admin_item_1') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_2') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_3') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_1') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_2') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_3') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Users & Permissions</span>
+                        <span class="lang-ar">{{ __('levels.users_permissions') }}</span>
+                        <span class="lang-en">{{ __('levels.users_permissions') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>User management with permissions</li>
-                        <li>Role & permission management</li>
-                        <li>Designation & department management</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.admin_item_4') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_5') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_6') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_4') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_5') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_6') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Companies & Plans</span>
+                        <span class="lang-ar">{{ __('levels.companies_plans') }}</span>
+                        <span class="lang-en">{{ __('levels.companies_plans') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Company management with subscriptions</li>
-                        <li>Plan management with module-wise permissions</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.admin_item_7') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_8') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_7') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_8') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Website & Settings</span>
+                        <span class="lang-ar">{{ __('levels.website_settings') }}</span>
+                        <span class="lang-en">{{ __('levels.website_settings') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Frontend web setup: social links, services, FAQ, partners, blogs</li>
-                        <li>General settings & SMS settings</li>
-                        <li>Currency management</li>
-                        <li>Database backup</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.admin_item_9') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_10') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_11') }}</li>
+                        <li class="lang-ar">{{ __('levels.admin_item_12') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_9') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_10') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_11') }}</li>
+                        <li class="lang-en">{{ __('levels.admin_item_12') }}</li>
                     </ul>
                 </div>
             </div>
@@ -83,55 +106,81 @@
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Dashboard & Daily Operations</span>
+                        <span class="lang-ar">{{ __('levels.dashboard_operations') }}</span>
+                        <span class="lang-en">{{ __('levels.dashboard_operations') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Total summary in the dashboard</li>
-                        <li>Unified center for all notifications</li>
-                        <li>To-do list for the team</li>
-                        <li>Detailed activity logs</li>
-                        <li>Support ticket system</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.company_item_1') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_2') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_3') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_4') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_5') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_1') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_2') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_3') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_4') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_5') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Parcel Management</span>
+                        <span class="lang-ar">{{ __('levels.parcel_management') }}</span>
+                        <span class="lang-en">{{ __('levels.parcel_management') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Parcel management with full detail view</li>
-                        <li>Parcel priority with Google Maps display</li>
-                        <li>Real-time parcel tracking system</li>
-                        <li>Parcel print & label printing with barcode</li>
-                        <li>Parcel clone system & bulk import</li>
-                        <li>Pickup request management (Regular & Express)</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.company_item_6') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_7') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_8') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_9') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_10') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_11') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_6') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_7') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_8') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_9') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_10') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_11') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Team & Branches</span>
+                        <span class="lang-ar">{{ __('levels.team_branches') }}</span>
+                        <span class="lang-en">{{ __('levels.team_branches') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Delivery man management</li>
-                        <li>Branch management with payments & lists</li>
-                        <li>User management with fine-grained permissions</li>
-                        <li>Payroll: salary generation & management</li>
-                        <li>Assets management & category setup</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.company_item_12') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_13') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_14') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_15') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_16') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_12') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_13') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_14') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_15') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_16') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Finance & Accounting</span>
+                        <span class="lang-ar">{{ __('levels.finance_accounting') }}</span>
+                        <span class="lang-en">{{ __('levels.finance_accounting') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Complete e-wallet system</li>
-                        <li>Payment received list & online payout system</li>
-                        <li>Accounts management & fund transfers</li>
-                        <li>Income & expense management</li>
-                        <li>All bank transactions list</li>
-                        <li>Invoice lists: paid, pending & processing</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.company_item_17') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_18') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_19') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_20') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_21') }}</li>
+                        <li class="lang-ar">{{ __('levels.company_item_22') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_17') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_18') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_19') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_20') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_21') }}</li>
+                        <li class="lang-en">{{ __('levels.company_item_22') }}</li>
                     </ul>
                 </div>
             </div>
@@ -143,54 +192,79 @@
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Account & Wallet</span>
+                        <span class="lang-ar">{{ __('levels.account_wallet') }}</span>
+                        <span class="lang-en">{{ __('levels.account_wallet') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Total summary dashboard with charts</li>
-                        <li>"My Wallet" e-wallet system</li>
-                        <li>Payment info: create, update & delete</li>
-                        <li>Online payout via payment gateways</li>
-                        <li>Profile update</li>
-                        <li>Support tickets with replies</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.merchant_item_1') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_2') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_3') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_4') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_5') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_6') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_1') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_2') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_3') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_4') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_5') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_6') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Parcels & Shipping</span>
+                        <span class="lang-ar">{{ __('levels.parcels_shipping') }}</span>
+                        <span class="lang-en">{{ __('levels.parcels_shipping') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Parcel management & detail view</li>
-                        <li>Bulk parcel import from Excel files</li>
-                        <li>Parcel cloning for faster entry</li>
-                        <li>Parcel tracking system</li>
-                        <li>Pickup points management</li>
-                        <li>Parcel bank account management</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.merchant_item_7') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_8') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_9') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_10') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_11') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_12') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_7') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_8') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_9') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_10') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_11') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_12') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Invoices & Charges</span>
+                        <span class="lang-ar">{{ __('levels.invoices_charges') }}</span>
+                        <span class="lang-en">{{ __('levels.invoices_charges') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Invoice list: pending, processing & unpaid</li>
-                        <li>Payment received list</li>
-                        <li>COD charges list</li>
-                        <li>Delivery charges list</li>
-                        <li>Available offers list</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.merchant_item_13') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_14') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_15') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_16') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_17') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_13') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_14') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_15') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_16') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_17') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Reports</span>
+                        <span class="lang-ar">{{ __('levels.reports') }}</span>
+                        <span class="lang-en">{{ __('levels.reports') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Parcel status reports</li>
-                        <li>Total summary reports</li>
-                        <li>Account transaction reports</li>
-                        <li>Statements reports</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.merchant_item_18') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_19') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_20') }}</li>
+                        <li class="lang-ar">{{ __('levels.merchant_item_21') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_18') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_19') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_20') }}</li>
+                        <li class="lang-en">{{ __('levels.merchant_item_21') }}</li>
                     </ul>
                 </div>
             </div>
@@ -202,46 +276,63 @@
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Export & Documents</span>
+                        <span class="lang-ar">{{ __('levels.export_documents') }}</span>
+                        <span class="lang-en">{{ __('levels.export_documents') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Excel file download</li>
-                        <li>CSV file download</li>
-                        <li>PDF file download</li>
-                        <li>Invoices sent automatically by email</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.more_item_1') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_2') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_3') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_4') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_1') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_2') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_3') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_4') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Security & Automation</span>
+                        <span class="lang-ar">{{ __('levels.security_automation') }}</span>
+                        <span class="lang-en">{{ __('levels.security_automation') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Verification codes sent via SMS</li>
-                        <li>Database backups auto-sent to email</li>
-                        <li>Cash received from delivery men in the branch panel</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.more_item_5') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_6') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_7') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_5') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_6') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_7') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Visual Analytics</span>
+                        <span class="lang-ar">{{ __('levels.visual_analytics') }}</span>
+                        <span class="lang-en">{{ __('levels.visual_analytics') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Income / expense charts</li>
-                        <li>Parcel status charts</li>
-                        <li>Visual summaries in every panel</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.more_item_8') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_9') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_10') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_8') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_9') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_10') }}</li>
                     </ul>
                 </div>
                 <div class="feat-group">
                     <h4>
                         <span class="speedlines"><span></span><span></span><span></span></span>
-                        <span class="lang-en">Built to Scale</span>
+                        <span class="lang-ar">{{ __('levels.built_to_scale') }}</span>
+                        <span class="lang-en">{{ __('levels.built_to_scale') }}</span>
                     </h4>
-                    <ul class="feat-list lang-en">
-                        <li>Addons system to extend the platform</li>
-                        <li>Flexible plans with module-wise permissions</li>
-                        <li>Customizable colors & branding from settings</li>
+                    <ul class="feat-list">
+                        <li class="lang-ar">{{ __('levels.more_item_11') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_12') }}</li>
+                        <li class="lang-ar">{{ __('levels.more_item_13') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_11') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_12') }}</li>
+                        <li class="lang-en">{{ __('levels.more_item_13') }}</li>
                     </ul>
                 </div>
             </div>

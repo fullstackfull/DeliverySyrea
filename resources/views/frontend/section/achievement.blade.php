@@ -5,8 +5,10 @@
         <!-- Section Head -->
         <div class="section-head" style="margin: 0 auto 46px; text-align: center;">
             <span class="eyebrow" style="justify-content: center; color: #F8A47F;">
+                <span class="lang-ar">{{ __('levels.our_achievements') }}</span>
                 <span class="lang-en">Our Achievements</span>
             </span>
+            <h2 class="lang-ar" style="color: #fff;">{{ __('levels.happy_achievement') }}</h2>
             <h2 class="lang-en" style="color: #fff;">{{ __('levels.happy_achievement') }}</h2>
         </div>
 
