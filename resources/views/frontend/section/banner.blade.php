@@ -57,7 +57,7 @@
         {{-- Right Visual --}}
         <div class="hero-art">
             <div class="ds-logo-container">
-                <img src="/uploads/logo/delivery-syria.png" 
+                <img src="https://deliverysyria.com/public/images/default/we-courier-process.png" 
                      alt="Delivery Syria Logo" 
                      class="ds-logo">
                 <div class="speed-trail">

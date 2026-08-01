@@ -67,6 +67,7 @@ return new class extends Migration
                  assign_merchant     = 8,
                  returned_merchant   = 9'
             );
+            $table->unsignedTinyInteger('is_visible')->default(1);
             $table->string('parcel_bank')->nullable();
             $table->date('pickup_date')->nullable();
             $table->date('delivery_date')->nullable();

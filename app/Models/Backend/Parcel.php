@@ -26,7 +26,7 @@ class Parcel extends Model
         'customer_address', 'invoice_no', 'category_id', 'weight', 'delivery_type_id', 'pickup_date', 'delivery_date', 'packaging_id','cash_collection','first_hub_id','hub_id',
         'selling_price','liquid_fragile_amount','packaging_amount','delivery_charge','cod_charge','cod_amount','cod_amount2',
         'vat','vat_amount','total_delivery_amount','current_payable','note','tracking_id','status','created_at','updated_at','pickup_lat','pickup_long','customer_lat','customer_long','is_amount_collected','unpaid_delivery_charge',
-        'calculate_delivery_charge'
+        'calculate_delivery_charge','is_visible',
     ];
 
     protected $table = 'parcels';
@@ -291,5 +291,11 @@ class Parcel extends Model
     }
 
     
+
+     public function woocommerceOrderStatus()
+    {
+        // نفس منطق الربط: invoice_no هنا يقابل order_id في جدول parcel_statuses
+        return $this->belongsTo(Parcel_status::class, 'invoice_no', 'order_id');
+    }
 }
 

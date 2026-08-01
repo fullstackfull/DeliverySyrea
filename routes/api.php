@@ -34,7 +34,7 @@ use App\Http\Controllers\DeveloperSeries\ParcelApiController;
 use App\Http\Controllers\Backend\ParcelController as ParcelController1;
 use App\Http\Controllers\DeveloperSeries\DeliveryManApiController;
 use App\Http\Controllers\DeveloperSeries\ApiMyWalletController;
-
+use App\Http\Controllers\SallaWebhookController;
 
 /*DeveloperSeries
 |--------------------------------------------------------------------------
@@ -46,6 +46,36 @@ use App\Http\Controllers\DeveloperSeries\ApiMyWalletController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
+Route::post('/merchant/verify', [MarchantApiController::class, 'verifySecurityId']);
+Route::post('/parcel/create-with-security', [ParcelController::class, 'storeWithSecurityId']);
+Route::get('parcel/list-with-security', [ParcelController::class, 'indexWithSecurityId']); // 👈 الدالة الجديدة
+Route::get('/parcel/tracking-logs/{track_id}', [ParcelController::class, 'parcelTrackingLogsBySecrit']);
+Route::post('/parcel/calculateByCity', [ParcelController::class, 'calculateByCity']);
+Route::get('/parcel/governorates', [ParcelController::class, 'getGovernorates']);
+Route::post('/parcel/create-with-security', [ParcelController::class, 'storeWithSecurityId']);
+
+Route::get('/clear-everything', function() {
+    Artisan::call('route:clear');
+    Artisan::call('config:clear');
+    Artisan::call('cache:clear');
+    return "تم تنظيف الكاش بنجاح!";
+});
+
+Route::get('/salla/webhook-debug', [SallaWebhookController::class, 'showWebhookDebug']);
+Route::get('/clear/webhook-debug', [SallaWebhookController::class, 'clearWebhookDebug']);
+
+
+Route::get('/salla/callback/test', [SallaWebhookController::class, 'handleCallbacktest']);
+
+Route::post('/salla/callback/test', [SallaWebhookController::class, 'handleCallbacktest'])->middleware('salla.webhook');
+
+Route::post('/salققla/callback/test', [SallaWebhookController::class, 'handleCallbacktest']);
+
+Route::post('/salla/webhook', [SallaWebhookController::class, 'handle']);
+
+
+
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

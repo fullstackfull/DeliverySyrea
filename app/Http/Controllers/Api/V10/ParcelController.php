@@ -26,6 +26,15 @@ use Illuminate\Support\Facades\Mail;
 use App\Repositories\DeliveryCharge\DeliveryChargeInterface;
 use App\Http\Services\WalletService;
 use App\Http\Resources\DeveloperSeries\ParcelLogResource;
+use App\Models\UserSecret;
+use App\Models\MyWallet;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Schema;
+use App\Models\Backend\Merchant;
+use App\Models\Backend\Parcel;
+use App\Models\Parcel_status; 
+use Illuminate\Support\Facades\Log;
 class ParcelController extends Controller
 {
 
@@ -1195,6 +1204,478 @@ public function verifyWeight(Request $request, $id)
         }
 
         return $this->responseWithError($e->getMessage() ?: 'Error during weight confirmation', [], 500);
+    }
+}
+
+public function calculateByCity(Request $request)
+{
+    $cityName = trim($request->input('name'));
+
+    // هذه الدالة ستجلب بيانات المحافظة + بيانات الـ Hub المرتبط بها في استعلام واحد
+    $shippingInfo = \App\Models\GovernorateShipping::getActiveByCityName($cityName);
+
+    if (!$shippingInfo) {
+        return response()->json([
+            'success' => false,
+            'message' => 'عذراً، لا تتوفر خدمة الشحن لمدينة: ' . $cityName
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'city'          => $shippingInfo->name,
+            'hub_id'        => $shippingInfo->hub_id,
+            'hub_name'      => $shippingInfo->hub->name ?? 'غير محدد', // الاستفادة من الربط!
+            'hub_address'   => $shippingInfo->hub->address ?? '',      // الاستفادة من الربط!
+            'shipping_cost' => floatval($shippingInfo->shipping_cost),
+        ]
+    ], 200);
+}
+
+public function getGovernorates()
+{
+    $governorates = \App\Models\GovernorateShipping::where('is_active', true)
+        ->with(['hubs' => function ($query) {
+            $query->where('status', \App\Enums\Status::ACTIVE);
+        }])
+        ->get()
+        ->map(function ($gov) {
+            return [
+                'id'            => $gov->id,
+                'name'          => $gov->name,
+                'shipping_cost' => $gov->shipping_cost,
+                'hubs'          => $gov->hubs->map(function ($hub) {
+                    return [
+                        'id'       => $hub->id,
+                        'name'     => $hub->name,
+                        'address'  => $hub->address,
+                        'hub_lat'  => $hub->hub_lat,
+                        'hub_long' => $hub->hub_long,
+                    ];
+                })->toArray(),
+            ];
+        });
+
+    return response()->json([
+        'success' => true,
+        'data'    => $governorates
+    ]);
+}
+
+/////////plugin create parcel 
+private function calculateDeliveryChargePlugin(Request $request)
+{
+    $weight = floatval($request->weight ?? 1);
+    $cityName = $request->Governorate; 
+    if (empty($cityName)) {
+        \Log::warning('Delivery city is missing in request');
+        return null;
+    }
+    $governorate = DB::table('governorate_shippings')
+        ->where('name', 'like', '%' . $cityName . '%')
+        ->where('is_active', true)
+        ->first();
+    
+    if (!$governorate) {
+        \Log::warning('Governorate not found: ' . $cityName);
+        return null;
+    }
+    
+    $deliveryCharge = floatval($governorate->shipping_cost) * $weight;
+    
+    \Log::info('Delivery charge calculated', [
+        'city' => $cityName,
+        'weight' => $weight,
+        'price_per_kg' => $governorate->shipping_cost,
+        'total' => $deliveryCharge
+    ]);
+    
+    return [
+        'company_type' => 'delivery',
+        'calculated_delivery_charge' => $deliveryCharge,
+    ];
+}
+
+public function storeWithSecurityId(Request $request)
+{
+    try {
+        $securityId = trim($request->bearerToken());
+        $platform   = trim($request->header('X-Platform'));
+
+        if (!$securityId || !$platform) {
+            return response()->json(['success' => false, 'message' => 'Authorization token and X-Platform headers are required'], 401);
+        }
+
+        $secrets = UserSecret::where('secret_type', $platform)->get();
+        $secret = null;
+        foreach ($secrets as $record) {
+            if (trim($record->secret) === trim($securityId)) {
+                $secret = $record;
+                break;
+            }
+        }
+
+        if (!$secret) {
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+        }
+
+        $hubId = $request->hub_id;
+        $hub = null;
+
+        if (!empty($hubId)) {
+            $hub = \App\Models\Backend\Hub::find($hubId);
+        } else {
+            $governorateName = $request->Governorate ?: $request->delivery_city;
+            if (empty($governorateName)) {
+                return response()->json(['success' => false, 'message' => 'Hub ID is missing and Governorate name is not provided.'], 400);
+            }
+            $governorateRecord = \DB::table('governorate_shippings')->where('name', 'like', '%' . $governorateName . '%')->where('is_active', true)->first();
+            if (!$governorateRecord) {
+                return response()->json(['success' => false, 'message' => 'Governorate not found to assign a default hub.'], 404);
+            }
+            $hub = \App\Models\Backend\Hub::where('governorate_shipping_id', $governorateRecord->id)->where('status', 1)->first();
+            if (!$hub) {
+                return response()->json(['success' => false, 'message' => 'No active hubs found for the selected governorate: ' . $governorateName], 404);
+            }
+        }
+
+        if (!$hub) {
+            return response()->json(['success' => false, 'message' => 'Invalid Hub ID provided or no default hub found.'], 404);
+        }
+
+        $companyIdFromHub = $hub->company_id;
+        
+        $merchant = Merchant::where('user_id', $secret->user_id)->where('company_id', $companyIdFromHub)->where('status', 1)->first();
+        if (!$merchant) {
+            $merchant = Merchant::where('user_id', $secret->user_id)->where('status', 1)->first(); // Fallback
+        }
+        if (!$merchant) {
+            return response()->json(['success' => false, 'message' => 'Merchant account is inactive or does not belong to this Hub company.'], 403);
+        }
+
+        $userID = $secret->user_id;
+        $shop = \DB::table('merchant_shops')->where('merchant_id', $merchant->id)->where('status', 1)->first();
+        $shopId = $shop ? $shop->id : null;
+        if (!$shopId) {
+            return response()->json(['success' => false, 'message' => 'No active shop found for this merchant.'], 422);
+        }
+
+        $request->merge([
+            'shop_id' => $shopId,
+            'category_id' => '1', 
+            'delivery_type_id' => '1', 
+            'hub_id' => $hub->id,
+        ]);
+
+        $validatorRequest = new StoreRequest();
+        $validator = Validator::make($request->all(), $validatorRequest->rules());
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $validator->errors()], 422);
+        }
+       //new code 
+       $invoiceNo = trim($request->invoice_no);
+        if (!empty($invoiceNo)) {
+            $existingParcel = \App\Models\Backend\Parcel::where('invoice_no', $invoiceNo)->first();
+            if ($existingParcel) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'هذا الطلب موجود مسبقاً في النظام (Duplicate invoice_no): ' . $invoiceNo
+                ], 409); 
+            }
+        }
+        $calculationInfo = $this->calculateDeliveryChargePlugin($request);
+        $amountToDeduct = $calculationInfo['calculated_delivery_charge'] ?? 0;
+
+        if ($calculationInfo && !empty($request->chargeDetails)) {
+            $chargeDetails = json_decode($request->chargeDetails, true);
+            if ($chargeDetails) {
+                $chargeDetails['deliveryChargeAmount'] = $amountToDeduct;
+                $request->merge(['chargeDetails' => json_encode($chargeDetails)]);
+            }
+        }
+        $hasSufficientBalance = false;
+        $currentBalance = 0;
+        $walletFound = false;
+        $deductionReason = 'Not evaluated yet';
+
+        if ($amountToDeduct > 0) {
+            $merchantWallet = MyWallet::where('user_id', $userID)->where('type', 'recharge')->where('currency', 'USD')->first();
+            
+            if (!$merchantWallet) {
+                $merchantWallet = MyWallet::where('user_id', $userID)->where('type', 'recharge')->where('currency', 'usd')->first();
+            }
+
+            if ($merchantWallet) {
+                $walletFound = true;
+                $currentBalance = $merchantWallet->balance;
+                if ($currentBalance >= $amountToDeduct) {
+                    $hasSufficientBalance = true;
+                    $deductionReason = 'Balance is sufficient';
+                } else {
+                    $deductionReason = 'Insufficient balance (Required: ' . $amountToDeduct . ', Available: ' . $currentBalance . ')';
+                }
+            } else {
+                $deductionReason = 'Wallet not found for user_id: ' . $userID . ' with currency USD/usd';
+            }
+        } else {
+            $hasSufficientBalance = true;
+            $deductionReason = 'Amount to deduct is 0';
+        }
+
+        DB::beginTransaction();
+        $existingColumns = Schema::getColumnListing('parcels');
+
+        $allData = [
+            'shop_id' => $shopId,
+            'merchant_id' => $merchant->id,
+            'user_id' => $userID,
+            'company_id' => $companyIdFromHub,
+            'hub_id' => $hub->id,
+            'category_id' => $request->category_id,
+            'delivery_type_id' => $request->delivery_type_id,
+            'weight' => $request->weight,
+            'customer_name' => $request->customer_name,
+            'customer_address' => $request->customer_address,
+            'customer_phone' => $request->customer_phone,
+            'lat' => $request->lat,
+            'long' => $request->long,
+            'pickup_phone' => $request->pickup_phone,
+            'pickup_address' => $request->pickup_address,
+            'pickup_lat' => $request->pickup_lat,
+            'pickup_long' => $request->pickup_long,
+            'cod_amount' => $request->cod_amount2 ?? 0,
+            'selling_price' => $request->selling_price,
+            'invoice_no' => $request->invoice_no,
+            'note' => $request->note,
+            'status' => ParcelStatus::RECEIVED_WAREHOUSE,
+            'tracking_id' => 'TRK-' . time() . '-' . rand(1000, 9999),
+            'charge_details' => $request->chargeDetails,
+            'calculate_delivery_charge' => $amountToDeduct,
+            'delivery_charge' => $amountToDeduct,
+            'is_amount_collected' => ($request->cod_amount2 ?? 0) == 0 ? 1 : 0,
+            //'is_visible' => $hasSufficientBalance ? 1 : 0, 
+            'is_visible' => (int)($hasSufficientBalance ? 1 : 0), 
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        $parcelData = [];
+        foreach ($allData as $column => $value) {
+            if (in_array($column, $existingColumns)) {
+                $parcelData[$column] = $value;
+            }
+        }
+        $parcelId = DB::table('parcels')->insertGetId($parcelData);
+        if (!$parcelId) {
+            throw new \Exception('Failed to create parcel');
+        }
+
+        $woocommerceOrderId = $request->invoice_no;
+        if ($woocommerceOrderId) {
+            Parcel_status::updateOrCreate(
+                ['order_id' => $woocommerceOrderId],
+                [
+                    'platform'        => $platform,         
+                    'required_amount' => $hasSufficientBalance ? 0 : $amountToDeduct,
+                    'parcel_created'  => $hasSufficientBalance ? 1 : 0, 
+                    'status'          => $hasSufficientBalance ? 'processing' : 'onhand', 
+                    'updated_at'      => now(),
+                ]
+            );
+        }
+
+        DB::table('parcel_events')->insert([
+            'parcel_id' => $parcelId,
+            'parcel_status' => ParcelStatus::RECEIVED_WAREHOUSE,
+            'note' => 'Parcel created via API' . (!$hasSufficientBalance ? ' (Insufficient Balance)' : ''),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        if ($amountToDeduct > 0 && $hasSufficientBalance) {
+            $this->walletService->deduct(
+                $userID,
+                $amountToDeduct,
+                'parcel_delivery_fee',
+                $parcelId, 
+                Parcel::class,
+                'Parcel delivery fee',
+                'recharge'
+            );
+        }
+
+        DB::commit();
+
+        $lastParcel = Parcel::find($parcelId);
+        $trackingNumber = $lastParcel ? $lastParcel->tracking_id : 'TRK-UNKNOWN';
+
+        return response()->json([
+            'success' => true,
+            'message' => __('parcel.added_msg'),
+            'parcel_id' => $parcelId,
+            'tracking_number' => $trackingNumber,
+            'wallet_status' => $hasSufficientBalance ? 'deducted' : 'pending_payment',
+            'calculation' => $calculationInfo,
+        ], 200);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine()
+        ], 500);
+    }
+}
+public function indexWithSecurityId(Request $request)
+{
+    try {
+        $securityId = trim($request->bearerToken());
+        $platform   = trim($request->header('X-Platform'));
+
+        if (!$securityId || !$platform) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Authorization token and X-Platform headers are required'
+            ], 401);
+        }
+
+        $secrets = UserSecret::where('secret_type', $platform)->get();
+        $secret = null;
+        foreach ($secrets as $record) {
+            if (trim($record->secret) === trim($securityId)) {
+                $secret = $record;
+                break;
+            }
+        }
+
+        if (!$secret) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Invalid credentials'
+            ], 403);
+        }
+
+        $userID = $secret->user_id;
+
+        $merchant = Merchant::where('user_id', $userID)->where('status', 1)->first();
+        
+        if (!$merchant) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Merchant account is inactive or not found.'
+            ], 403);
+        }
+        $parcels = $this->repo->parcelAll($merchant->id);
+        return response()->json([
+            'success' => true,
+            'message' => 'Parcels retrieved successfully',
+            'data' => [
+                'parcels' => ParcelResource::collection($parcels)
+            ]
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine()
+        ], 500);
+    }
+}
+
+public function parcelTrackingLogsBySecrit($track_id, Request $request)
+{
+    try {
+        $securityId = trim($request->bearerToken());
+        $platform   = trim($request->header('X-Platform'));
+
+        if (!$securityId || !$platform) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Authorization token and X-Platform headers are required'
+            ], 401);
+        }
+        $secrets = \App\Models\UserSecret::where('secret_type', $platform)->get();
+        $secret = null;
+        foreach ($secrets as $record) {
+            if (trim($record->secret) === trim($securityId)) {
+                $secret = $record;
+                break;
+            }
+        }
+
+        if (!$secret) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Invalid credentials'
+            ], 403);
+        }
+
+        $parcel = \App\Models\Backend\Parcel::where('tracking_id', $track_id)->first();
+        
+        if (!$parcel) {
+            return response()->json([
+                'success' => false,
+                'message' => 'رقم التتبع غير صحيح أو الطرد غير موجود'
+            ], 404);
+        }
+
+        $parcelStatusEnumMap = [
+            1 => '(Pending)',
+            2 => '(Pickup Assign)',
+            3 => '(Received Warehouse)',
+            4 => '(Delivery Man Assign)',
+            5 => '(Out for Delivery)',
+            6 => 'Delivered)',
+            7 => '(Return Warehouse)',
+            8 => '(Assign Merchant)',
+            9 => '(Returned Merchant)',
+        ];
+        
+        $mainStatusName = $parcelStatusEnumMap[$parcel->status] ?? 'حالة غير معروفة';
+
+        $wcSyncStatus = \DB::table('parcel_statuses')
+            ->where('order_id', $parcel->invoice_no)
+            ->first();
+
+        $wcStatusName = 'غير محدد';
+        if ($wcSyncStatus) {
+            $wcMap = [
+                'onhand'     => 'بانتظار الشحن (في المستودع)',
+                'processing' => 'قيد المعالجة والتجهيز',
+                'completed'  => 'تم التوصيل بنجاح',
+                'cancelled'  => 'تم إلغاء الشحنة',
+            ];
+            $wcStatusName = $wcMap[$wcSyncStatus->status] ?? $wcSyncStatus->status;
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم جلب بيانات التتبع بنجاح',
+            'data' => [
+                'tracking_id'       => $parcel->tracking_id,
+                'invoice_no'        => $parcel->invoice_no,
+                'status_code'       => $parcel->status,
+                'status_name_ar'    => $mainStatusName,
+                'wc_sync_status'    => $wcSyncStatus ? $wcSyncStatus->status : null,
+                'wc_sync_name_ar'   => $wcStatusName,
+                'parcel_created'    => $wcSyncStatus ? $wcSyncStatus->parcel_created : 1,
+                'required_amount'   => $wcSyncStatus ? $wcSyncStatus->required_amount : 0,
+                'created_at'        => $parcel->created_at,
+            ]
+        ], 200);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error: ' . $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine()
+        ], 500);
     }
 }
 }

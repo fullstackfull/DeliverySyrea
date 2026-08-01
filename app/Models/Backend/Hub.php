@@ -40,4 +40,8 @@ class Hub extends Model
     public function scopeCompanywise($query){
         return $query->where('company_id',settings()->id);
     }
+    public function governorateShipping()
+    {
+    return $this->belongsTo(GovernorateShipping::class, 'governorate_shipping_id');
+    }
 }

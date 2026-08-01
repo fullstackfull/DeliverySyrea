@@ -240,7 +240,7 @@ class CompanyRepository implements CompanyInterface
                 $subscription->deliveryman_count = $plan->deliveryman_count;
                 $subscription->price        = $plan->price;
                 $subscription->start_date   = Carbon::now()->toDateTimeString();
-                $subscription->expired_date = Carbon::now()->addDays($plan->days_count)->toDateTimeString();
+      $subscription->expired_date = Carbon::now()->addDays((int)$plan->days_count)->toDateTimeString();
                 $subscription->save();
                 //end subscription
 
@@ -262,6 +262,9 @@ class CompanyRepository implements CompanyInterface
             return false;
         } catch (\Throwable $th) {
 
+\Log::error('Company Creation Failed: ' . $th->getMessage());
+    \Log::error($th->getTraceAsString());
+    Log::error('Validation Failed: ' . json_encode($validator->errors()->all()));
             DB::rollBack();
             return false;
         }

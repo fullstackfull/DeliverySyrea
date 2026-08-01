@@ -173,7 +173,10 @@
                         <a class="nav-link {{ request()->is('merchant/shops*') ? 'active' : '' }}"
                             href="{{ route('merchant-panel.shops.index') }}"> {{ __('parcel.shop') }}</a>
                     </li>
-
+                         <a class="nav-link {{ request()->routeIs('secrets.index') ? 'active' : '' }}" href="{{ route('secrets.index') }}">
+        <i class="fas fa-key"></i> 
+        <span>{{ __('menus.api_secrets') ?? 'مفاتيح API' }}</span>
+    </a>
                 </ul>
             </div>
         </li>

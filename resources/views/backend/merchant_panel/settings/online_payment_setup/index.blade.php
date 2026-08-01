@@ -387,8 +387,101 @@
                 </div>
             </div>
         </div>
+        <div class="col-lg-12 col-md-12 mt-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h4 class="h4 mb-0 text-primary">
+                        <i class="fas fa-key"></i> {{ __('menus.api_secrets') ?? 'إدارة مفاتيح API (API Secrets)' }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="secretsForm">
+                        @csrf
+                        <div class="row">
+                            @foreach(\App\Enums\SecretType::cases() as $platform)
+                                <div class="col-lg-6 mb-4">
+                                    <div class="form-group">
+                                        <label for="input-{{ $platform->value }}" class="font-weight-bold">
+                                            {{ ucfirst($platform->value) }} API Secret
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="text" name="secrets[{{ $platform->value }}]"
+                                                   class="form-control bg-light" id="input-{{ $platform->value }}"
+                                                   value="{{ $secrets[$platform->value]->secret ?? '' }}" readonly>
+                                            
+                                            <button type="button" class="btn btn-primary btn-space"
+                                                    onclick="generateAndSave('{{ $platform->value }}', this)">
+                                                <i class="fas fa-sync-alt"></i> {{ __('levels.generate') ?? 'Generate' }}
+                                            </button>
+                                            <button type="button" class="btn btn-secondary btn-space"
+                                                    onclick="copySecret('{{ $platform->value }}')" title="نسخ المفتاح">
+                                                <i class="fas fa-copy"></i> {{ __('levels.copy') ?? 'Copy' }}
+                                            </button>
+                                        </div>
+                                        <small class="form-text text-muted">اضغط على Generate لإنشاء وحفظ المفتاح تلقائياً في قاعدة البيانات.</small>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
         <!-- end basic form -->
     </div>
 </div>
 <!-- end wrapper  -->
+ @push('script')
+<script>
+async function generateAndSave(type, btnElement) {
+    const uniqueSecret = 'sk_' + crypto.randomUUID().replace(/-/g, '') + Math.random().toString(36).substring(2, 10);
+    const inputField = document.getElementById('input-' + type);
+    const originalBtnText = btnElement.innerHTML;
+    btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    btnElement.disabled = true;
+    inputField.value = uniqueSecret;
+
+    try {
+        const response = await fetch("{{ route('secrets.store') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ secrets: { [type]: uniqueSecret } })
+        });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+            alert('تم توليد وحفظ المفتاح لـ ' + type + ' بنجاح');
+        } else {
+            alert('حدث خطأ أثناء حفظ المفتاح');
+            inputField.value = '';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('فشل الاتصال بالخادم');
+        inputField.value = '';
+    } finally {
+        btnElement.innerHTML = originalBtnText;
+        btnElement.disabled = false;
+    }
+}
+
+function copySecret(type) {
+    const copyText = document.getElementById('input-' + type);
+    if (!copyText.value) {
+        alert('لا يوجد مفتاح لنسخه! يرجى توليد المفتاح أولاً.');
+        return;
+    }
+    navigator.clipboard.writeText(copyText.value).then(() => {
+        alert('تم نسخ المفتاح بنجاح');
+    }).catch(err => {
+        alert('فشل نسخ المفتاح، يرجى نسخه يدوياً');
+    });
+}
+</script>
+@endpush
+
 @endsection()

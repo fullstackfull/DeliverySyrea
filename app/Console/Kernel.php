@@ -19,6 +19,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         $schedule->command('database:autobackup')->daily();
         $schedule->command('invoice:generate')->daily('13:00');
+         $schedule->command('parcels:check-balance')->hourly();
     }
 
     /**

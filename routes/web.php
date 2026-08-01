@@ -10,6 +10,10 @@ use App\Http\Controllers\Backend\NotificationSettingsController;
 use App\Http\Controllers\Backend\PushNotificationController;
 use App\Http\Controllers\Backend\TotalSummeryReportController;
 use App\Http\Controllers\MapParcelController;
+
+use App\Http\Controllers\SallaWebhookController;
+
+
 use App\Http\Middleware\XSS;
 
 use App\Http\Controllers\Backend\HubPanel\HubPaymentRequestController;
@@ -121,6 +125,167 @@ use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Backend\Superadmin\MerchantPlaneController;
 use App\Http\Controllers\DeveloperSeries\WebWalletController;
 use App\Http\Controllers\DeveloperSeries\CompanyTransactionController;
+use App\Http\Controllers\newsyria\UserSecretController;
+//zid
+
+
+Route::get('/install', function () {
+    $queries = http_build_query([
+        'client_id' => '7119',
+        'redirect_uri' => 'https://jingle-name-buddhism.ngrok-free.dev/callback',
+        'response_type' => 'code'
+    ]);
+    
+    return redirect('https://oauth.zid.sa/oauth/authorize?' . $queries);
+});
+
+Route::get('/callback', function (Request $request) {
+    $code = $request->get('code');
+    
+    if (!$code) {
+        return 'Error: No code received from Zid';
+    }
+    
+    $response = Http::post('https://oauth.zid.sa/oauth/token', [
+        'grant_type' => 'authorization_code',
+        'client_id' => 7119,
+        'client_secret' => 'OcfXeyGAM7cK5rDoueFglZ8CxjrrBwf3claNVbyx',
+        'redirect_uri' => 'https://jingle-name-buddhism.ngrok-free.dev/callback',
+        'code' => $code
+    ]);
+    
+    $data = $response->json();
+    
+    file_put_contents(
+        storage_path('app/zid_tokens.json'),
+        json_encode($data, JSON_PRETTY_PRINT)
+    );
+    
+    return response()->json([
+        'message' => '✅ Token saved!',
+        'store' => $data['store_name'] ?? null,
+    ]);
+});
+
+// ====== الصفحة الرئيسية (Embedded App) ======
+
+Route::get('/', function () {
+    return '
+    <!DOCTYPE html>
+    <html dir="rtl">
+    <head>
+        <title>تطبيق الشحن</title>
+        <style>
+            body { font-family: Tajawal, sans-serif; background: #f5f5f5; padding: 40px; }
+            .card { background: white; border-radius: 16px; padding: 30px; max-width: 600px; margin: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+            h1 { color: #5b2e91; }
+            .btn { background: #5b2e91; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>🚚 تطبيق الشحن</h1>
+            <p>حلول شحن سريعة وموثوقة لمتجرك الإلكتروني</p>
+            <a href="/install" class="btn">تثبيت التطبيق</a>
+        </div>
+    </body>
+    </html>
+    ';
+});
+
+// ====== اختبار API ======
+
+Route::get('/test-api', function () {
+    $tokens = json_decode(
+        file_get_contents(storage_path('app/zid_tokens.json')),
+        true
+    );
+    
+    $response = Http::withHeaders([
+        'Authorization' => 'Bearer ' . ($tokens['Authorization'] ?? ''),
+        'X-MANAGER-TOKEN' => $tokens['access_token'] ?? '',
+        'Accept-Language' => 'ar'
+    ])->get('https://api.zid.sa/v1/products');
+    
+    return $response->json();
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/settings/secrets', [UserSecretController::class, 'index'])->name('secrets.index');
+    Route::post('/settings/secrets', [UserSecretController::class, 'store'])->name('secrets.store');
+});
+
+
+Route::get('/salla/webhook', function () {
+    // تسجيل كل شيء يصل من سلة في ملف log خاص
+    \Log::info('Salla Webhook Received:', [
+        'event' => $request->input('event'),
+        'data'  => $request->input('data'),
+    ]);
+
+    // تأكد إنك لا تزال تُرجع استجابة 200 لسلة حتى لا تتوقف المحاولات
+    return response()->json(['message' => 'Received'], 200);
+});
+
+
+
+
+
+  Route::get('salla/autologin', [\App\Http\Controllers\Auth\LoginController::class, 'autoLoginViaToken'])
+    ->middleware('guest');
+    
+    // يجب أن يكون المسار خاضعاً لـ middleware('web') لحفظ الجلسة
+Route::post('salla/secure-login', [\App\Http\Controllers\Auth\LoginController::class, 'secureLoginViaPost']);
+            
+Route::get('/salla/iframe-auth', [App\Http\Controllers\SallaWebhookController::class, 'handleIframeAuth']);
+
+
+// في ملف routes/tenant.php
+Route::get('salla/bridge11', function () {
+    return '
+    <html>
+    <head>
+        <meta http-equiv="refresh" content="0; url=https://ydd/dashboard">
+    </head>
+    <body style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif;">
+        <p>جاري تحويلك إلى لوحة التحكم...</p>
+    </body>
+    </html>';
+});
+
+Route::post('salla/verify-token', function (Request $request) {
+    $token = $request->input('token');
+
+    // الاتصال بـ سلة للتحقق من التوكن (Backend Verification)
+    $response = Http::withHeaders([
+        'S-Source' => 'YOUR_APP_ID' // ضع رقم تطبيقك هنا
+    ])->post('https://api.salla.dev/exchange-authority/v1/introspect', [
+        'token' => $token
+    ]);
+
+    if ($response->successful()) {
+        // إذا نجح التحقق، سجل دخول التاجر عندك
+        // $merchantId = $response->json()['data']['merchant_id'];
+        return response()->json(['success' => true]);
+    }
+
+    return response()->json(['success' => false], 401);
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Route::get('/test-token', function () {
     $credentialsFilePath = storage_path('app/firebase-credentials.json');
     $credentials = json_decode(file_get_contents($credentialsFilePath), true);

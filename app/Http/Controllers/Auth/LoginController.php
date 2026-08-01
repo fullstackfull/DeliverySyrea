@@ -145,4 +145,136 @@ class LoginController extends Controller
             return ['email' => $request->get('email'),'password' => $request->get('password'), 'status' => '1', 'verification_status' => '1'];
         endif;
     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    //new test sala 
+    
+    public function secureLoginViaPost(Request $request)
+{
+    $userId = $request->input('user_id');
+    $loginToken = $request->input('login_token'); // التوكن الذي أرسلناه سابقاً
+
+    if (!$userId) {
+        return "خطأ: لم يتم إرسال user_id.";
+    }
+
+    // 1. جلب المستخدم
+    $user = \App\Models\User::find($userId);
+    
+    if (!$user) {
+        return "خطأ: المستخدم غير موجود.";
+    }
+
+    // 2. التحقق من التوكن المؤقت (لضمان الأمن وعدم التلاعب)
+    if ($user->temporary_login_token !== $loginToken || now()->greaterThan($user->token_expires_at)) {
+        return "خطأ: توكن الدخول غير صالح أو منتهي الصلاحية.";
+    }
+
+    // 3. التحقق من وجود المتجر (هنا الحل للخطأ الذي واجهته)
+    // إذا كنت لا تزال تريد استخدام علاقة ->user، تأكد أولاً أن المودل صحيح
+    if (!$user->merchant) { // تأكد من اسم العلاقة في مودل المستخدم (هل هي merchant أم merchants؟)
+        return "خطأ: لا يوجد متجر مرتبط بهذا المستخدم في قاعدة البيانات.";
+    }
+
+    // 4. تسجيل الدخول
+    \Illuminate\Support\Facades\Auth::login($user);
+
+    // 5. إعادة تعيين التوكن لمرة واحدة (لزيادة الأمان)
+    $user->update(['temporary_login_token' => null]);
+
+    return redirect('/dashboard');
+}
+    public function secureLoginViaPost11(Request $request)
+    {
+        // 1. فحص أولي: هل الطلب وصل؟
+        $userId = $request->input('user_id');
+        
+        if (!$userId) {
+            return "خطأ: لم يتم إرسال user_id في الطلب.";
+        }
+
+        // 2. جلب المستخدم
+        $user = \App\Models\User::find($userId);
+        
+        if (!$user) {
+            return "خطأ: المستخدم غير موجود.";
+        }
+
+        // 3. تسجيل الدخول
+        \Illuminate\Support\Facades\Auth::login($user);
+
+        // 4. التأكد من النجاح
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            return redirect('/dashboard'); // أو الـ redirect المناسب لديك
+        }
+
+        return "خطأ: فشل تسجيل الدخول.";
+    }
+
+    // دالة جديدة لتسجيل الدخول التلقائي عبر التوكن (قادم من سلة)
+    public function autoLoginViaToken(Request $request)
+    {
+        $token = $request->query('token');
+
+        if (!$token) {
+            return redirect()->route('login')->with('error', 'رمز الدخول غير موجود.');
+        }
+
+        // البحث عن التاجر باستخدام التوكن
+        $user = User::where('temporary_login_token', $token)
+            ->where('token_expires_at', '>', now())
+            ->where('status', '1') // التحقق من حالة الحساب بناءً على شروطك
+            ->first();
+
+        if (!$user) {
+            return redirect()->route('login')->with('error', 'الرابط منتهي الصلاحية أو الحساب غير مفعل.');
+        }
+
+        // مسح التوكن فوراً لزيادة الأمان
+        $user->update([
+            'temporary_login_token' => null,
+            'token_expires_at'      => null
+        ]);
+
+        // التأكد من أن التاجر في الدومين الصحيح الخاص به (اختياري لزيادة الأمان)
+        if(tenant() && $user->company_id != settings()->id) {
+            return redirect()->route('login')->with('error', 'غير مصرح لك بالدخول إلى هذا النطاق.');
+        }
+
+        // تسجيل الدخول
+        Auth::login($user);
+
+        // التوجيه إلى لوحة التحكم
+        return redirect($this->redirectTo)->with('success', 'تم ربط متجرك بسلة وتسجيل الدخول بنجاح!');
+    }
+    
+    //end test sala
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }
