@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('hubs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->nullable()->constrained('general_settings')->onUpdate('cascade')->onDelete('cascade')->index();
-            $table->string('name')->nullable()->index();
+            $table->foreignId('governorate_shipping_id')->nullable()->constrained('governorate_shippings')->cascadeOnDelete();            $table->string('name')->nullable()->index();
             $table->string('phone')->nullable()->index();
             $table->string('address')->nullable();
             $table->string('hub_lat')->nullable();

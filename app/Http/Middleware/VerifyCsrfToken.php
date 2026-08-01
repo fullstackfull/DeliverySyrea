@@ -12,6 +12,7 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
+          'salla/secure-login',
         '/success',
         '/cancel',
         '/fail',

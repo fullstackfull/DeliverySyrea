@@ -10,7 +10,10 @@ use App\Http\Resources\DeveloperSeries\MerchantResource;
 use App\Repositories\Merchant\MerchantInterface;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-
+use Illuminate\Support\Facades\Validator;
+use App\Models\UserSecret;
+use App\Models\User; // عدل المسار حسب مكان موديل User في مشروعك
+use App\Models\MyWallet;
 class MarchantApiController extends Controller
 {
     protected $repo;
@@ -203,4 +206,80 @@ class MarchantApiController extends Controller
             ], 500);
         }
     }
+
+    public function verifySecurityId(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'security_id' => 'required|string|min:10|max:255', 
+        'platform'    => 'required|string|in:woocommerce,salla,storesyria',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'بيانات التحقق غير صالحة',
+            'errors' => $validator->errors()
+        ], 422);
+    }
+    $securityId = trim($request->input('security_id'));
+    $platform   = trim($request->input('platform'));
+    $secrets = UserSecret::where('secret_type', $platform)->get();
+    $matchedRecord = null;
+    foreach ($secrets as $record) {
+        if (trim($record->secret) === $securityId) {
+            $matchedRecord = $record;
+            break; 
+        }
+    }
+    if (!$matchedRecord) {
+        return response()->json([
+            'success' => false,
+            'message' => 'بيانات المصادقة غير صحيحة (اسم المنصة أو المفتاح خطأ)'
+        ], 403);
+    }
+    $user = User::find($matchedRecord->user_id);
+    if (!$user) {
+        return response()->json([
+            'success' => false,
+            'message' => 'المستخدم المرتبط بهذا المفتاح غير موجود'
+        ], 404);
+    }
+    $merchant =User::where('id', $user->id)
+        ->where('company_id', 3)
+        ->where('status', 1)
+        ->first();
+
+    if (!$merchant) {
+        return response()->json([
+            'success' => false,
+            'message' => 'هذا الحساب غير مرتبط بتاجر نشط في الشركة المحددة (Company 3)'
+        ], 403);
+    }
+      $wallet = MyWallet::firstOrCreate(
+            [
+                'user_id'  => $user->id,
+                'type'     => 'recharge',
+                'currency' => 'USD', // تأكد أن هذا يطابق ما تستخدمه في قاعدة البيانات (USD أو usd)
+            ],
+            [
+                'balance'  => 0.00, // القيمة الافتراضية عند الإنشاء
+            ]
+        );
+    return response()->json([
+        'success' => true,
+        'message' => 'تم التحقق بنجاح',
+        'data' => [
+            'merchant_id'   => $merchant->id,
+            'user_id'       => $user->id,
+            'security_id'   => $matchedRecord->secret,
+            'platform'      => $platform,
+            'business_name' => $merchant->business_name,
+            'company_id'    => $merchant->company_id,
+            'status'        => 'Active',
+            'current_balance' => $merchant->current_balance,
+           // 'wallet_balance'  => $merchant->wallet_balance,
+           'wallet_balance' => (float) $wallet->balance,
+        ]
+    ], 200);
+}
 }

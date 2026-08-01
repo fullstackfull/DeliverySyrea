@@ -47,6 +47,9 @@ class User extends Authenticatable
         'rate_per_kg',
         'delivery_worker_percentage',
         'device_token',
+                'token_expires_at',
+                 'temporary_login_token',
+        
         'company_percentage'
     ];
 
@@ -276,4 +279,8 @@ public function getCurrentManagedCenters()
 {
     return $this->managedPickupCenters()->where('status', 1)->get();
 }
+public function secrets()
+   {
+       return $this->hasMany(UserSecret::class);
+   }
 }

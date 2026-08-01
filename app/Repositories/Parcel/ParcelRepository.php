@@ -43,18 +43,39 @@ class ParcelRepository implements ParcelInterface {
         $this->walletRepo    = $walletRepo;
     }
 
-    public function all(){
-        $userHubID = auth()->user()->hub_id;
+    // public function all(){
+    //     $userHubID = auth()->user()->hub_id;
         
-        if(!blank($userHubID)){
-            return Parcel::companywise()->where('company_id',settings()->id)->with('parcelEvent')->where('hub_id',$userHubID)->orderBy('priority_type_id')->orderBy('id','desc')->paginate(10);
-        }else{
-           return Parcel::companywise()->with('parcelEvent')->orderBy('priority_type_id')->orderBy('id','desc')->paginate(10);
+    //     if(!blank($userHubID)){
+    //         return Parcel::companywise()->where('company_id',settings()->id)->with('parcelEvent')->where('hub_id',$userHubID)->orderBy('priority_type_id')->orderBy('id','desc')->paginate(10);
+    //     }else{
+    //        return Parcel::companywise()->with('parcelEvent')->orderBy('priority_type_id')->orderBy('id','desc')->paginate(10);
 
-        }
+    //     }
 
+    // }
+//new code
+public function all(){
+    $userHubID = auth()->user()->hub_id;
+    
+    if(!blank($userHubID)){
+        return Parcel::companywise()
+            ->where('company_id', settings()->id)
+            ->where('is_visible', 1)  // 👈 أضف هذا السطر
+            ->with('parcelEvent')
+            ->where('hub_id', $userHubID)
+            ->orderBy('priority_type_id')
+            ->orderBy('id', 'desc')
+            ->paginate(10);
+    } else {
+        return Parcel::companywise()
+            ->where('is_visible', 1)  // 👈 أضف هذا السطر
+            ->with('parcelEvent')
+            ->orderBy('priority_type_id')
+            ->orderBy('id', 'desc')
+            ->paginate(10);
     }
-
+}
     public function deliveryManParcel(){
 
         return Parcel::companywise()->orderBy('updated_at')->orderBy('priority_type_id')->where(function( $query ) {
