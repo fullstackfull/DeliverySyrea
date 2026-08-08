@@ -1,66 +1,234 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div dir="rtl">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# DeliverySyrea
 
-## About Laravel
+منصّة **SaaS لإدارة شركات التوصيل والطرود** (Courier / COD) متعددة الشركات (Multi-tenant)،
+مبنية على Laravel ومُوجّهة للسوق السوري، مع تكامل منصّتي **سلّة (Salla)** و**Zid**.
+كل شركة توصيل تعمل على نطاق (Domain) خاص بها ولها لوحاتها ومستخدموها وأموالها المعزولة.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> هذا الملف يوثّق المشروع كما هو، ويلخّص نتائج دراسة فنية كاملة للكود (البنية، قاعدة البيانات،
+> منطق العمل، الـ API، الأمن)، ويضع **خطة تطوير على خمس مراحل** مرتّبة حسب الأولوية.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## المحتويات
 
-## Learning Laravel
+- [نظرة عامة](#نظرة-عامة)
+- [المكدّس التقني](#المكدّس-التقني)
+- [البنية المعمارية](#البنية-المعمارية)
+- [اللوحات (Panels)](#اللوحات-panels)
+- [دورة حياة الطرد](#دورة-حياة-الطرد)
+- [هيكل المشروع](#هيكل-المشروع)
+- [التشغيل محلياً](#التشغيل-محلياً)
+- [الحالة الراهنة وملاحظات فنية يجب معالجتها](#الحالة-الراهنة-وملاحظات-فنية-يجب-معالجتها)
+- [خطة التطوير](#خطة-التطوير)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## نظرة عامة
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+النظام يدير رحلة الطرد من الاستلام حتى التسليم أو الإرجاع، مع تحصيل المبالغ عند الاستلام (COD)،
+وحساب أجور التوصيل والعمولات، وتسوية الأرصدة بين التاجر والمندوب والفرع (Hub) والشركة.
 
-## Laravel Sponsors
+**أصل الكود:** منتج تجاري (RX eCourier / WeMaxDevs) جرى تعريبه وتكييفه للسوق السوري، وأُضيفت فوقه
+طبقات محلية (نظام محافظ جديد، تطبيق شركة/أدمِن، تكامل سلّة وZid) عبر مجلدات ملحقة مثل
+`DeveloperSeries/` و`newsyria/`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+**حجم المشروع (تقريبي):**
 
-### Premium Partners
+| المقياس | العدد |
+|---|---|
+| ملفات PHP | ~608 |
+| واجهات Blade | ~425 |
+| Migrations | 102 |
+| مستودعات (Repositories) | ~146 |
+| اللغات المدعومة | 7 (ar, en, bn, es, fr, in, zh) |
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+---
 
-## Contributing
+## المكدّس التقني
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **الإطار:** Laravel 12 — لكن ببنية Laravel 10 القديمة (`app/Http/Kernel.php` + `RouteServiceProvider` بدل التهيئة الحديثة).
+- **PHP:** ^8.2
+- **تعدّدية الشركات:** `stancl/tenancy` v3 (بفصل قواعد البيانات **معطّل** — انظر أدناه).
+- **مصادقة API:** Laravel Sanctum.
+- **الواجهة الخلفية:** قوالب Blade + قالب أدمِن قائم على Bootstrap + jQuery.
+- **البناء:** مُعلَن Vite/React لكن الأصول فعلياً مبنية مسبقاً بـ Laravel Mix (`public/backend`).
+- **بوّابات الدفع:** Stripe, PayPal, Razorpay, SSLCommerz, bKash, Skrill, Aamarpay, Paystack, Paymob.
+- **الإشعارات:** Firebase Cloud Messaging (FCM).
+- **التصدير:** `maatwebsite/excel`.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## البنية المعمارية
 
-## Security Vulnerabilities
+### تعدّدية الشركات (Multi-tenancy)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+رغم استخدام حزمة `stancl/tenancy`، فإن **فصل قواعد البيانات مُعطّل عمداً** (`config/tenancy.php:31`).
+النتيجة:
 
-## License
+- **قاعدة بيانات واحدة مشتركة** لكل الشركات.
+- العزل بين الشركات **يدوي** عبر عمود `company_id` على كل جدول تقريباً + نطاق `scopeCompanywise()`.
+- التعرّف على الشركة يتم بمطابقة نطاق الطلب مع جدول `domains` **عند تسجيل المسارات في كل طلب**
+  (وهذا يمنع `route:cache` ويضيف استعلاماً لكل طلب).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### نمط الطبقات
+
+- **Repository Pattern:** المنطق الحقيقي يعيش في `app/Repositories` (المستودع `Parcel/ParcelRepository.php`
+  وحده **~3,121 سطراً**). الـ Controllers مجرّد موزّعات رفيعة.
+- **طبقة خدمات ثانية** أحدث وأنظف بالتوازي: `app/Http/Services` (`WalletService`, `SmsService`,
+  `PushNotificationService`) — لكنها لم تحلّ محل المنطق القديم.
+- **مُساعدات عامة:** `app/Http/Helper/Helper.php` (~1,075 سطراً) محمّل تلقائياً عبر Composer.
+
+### النشر
+
+مُهيّأ لاستضافة مشتركة (cPanel): جذر المشروع هو جذر الويب، مع `index.php` مكرّر في الجذر و`.htaccess`.
+
+---
+
+## اللوحات (Panels)
+
+| اللوحة | لمن | الوظيفة الأساسية |
+|---|---|---|
+| السوبر أدمِن | مالك المنصّة | إدارة الشركات (Tenants)، الخطط، اشتراكات SaaS، الإعدادات العامة |
+| لوحة الشركة (Admin) | شركة التوصيل | دورة الطرود كاملة، التجّار، المناديب، الفروع، المحاسبة، التقارير، الرواتب |
+| لوحة التاجر | المتجر/التاجر | إنشاء طرود، طلبات دفع، محفظة، كشوف، فواتير، شكاوى |
+| لوحة الفرع (Hub) | مسؤول الفرع | استلام النقد من المناديب، تسوية الفرع مع المركز |
+| الموقع العام | الزوّار | التتبّع، الأسعار، المدوّنة، التواصل، الاشتراك |
+| واجهات API (3 أجيال) | تطبيقات الجوال + المتاجر | تطبيق تاجر، تطبيق مندوب، تطبيق شركة، وربط متاجر «سلّة» |
+
+---
+
+## دورة حياة الطرد
+
+المسار الأمامي (33 حالة على شكل ثوابت رقمية في `app/Enums/ParcelStatus.php`):
+
+```
+قيد الانتظار → تعيين استلام → استلمه المندوب → في المستودع → تحويل لفرع
+   → استلمه الفرع → تعيين مندوب توصيل → تم التسليم
+```
+
+مسارات جانبية: إعادة جدولة، تسليم جزئي، إرجاع للمستودع، إرجاع للتاجر — ولكل حالة نظير «إلغاء»
+يُنفَّذ كدالة تعويض منفصلة.
+
+> ⚠️ **آلة الحالات محمية في الواجهة فقط:** شرط الانتقال يُقرَّر في مُساعد Blade يرسم الأزرار
+> (`Helper.php:238`)، بينما نقاط النهاية في الخادم لا تتحقّق من الحالة الحالية قبل الانتقال.
+
+---
+
+## هيكل المشروع
+
+```
+app/
+├── Console/            أوامر مجدولة (نسخ احتياطي، فواتير، فحص أرصدة)
+├── Enums/              ثوابت (حالات الطرد، أنواع المستخدمين، العملات...)
+├── Exports/            تقارير Excel (طرود، فواتير، تقارير مالية)
+├── Http/
+│   ├── Controllers/
+│   │   ├── Api/V10/            واجهات تطبيقات الجوال
+│   │   ├── Backend/            لوحة الشركة + MerchantPanel + HubPanel + Superadmin
+│   │   ├── DeveloperSeries/    API الشركة/الأدمِن الأحدث
+│   │   └── newsyria/           تكامل المتاجر (security-id)
+│   ├── Helper/Helper.php       مُساعدات عامة (تنقية، صلاحيات، تنسيق، آلة الحالات)
+│   ├── Middleware/             وسطاء (صلاحيات، مفتاح API، تعدّدية شركات، سلّة)
+│   └── Services/               خدمات (محفظة، SMS، إشعارات)
+├── Models/                     النماذج (User + Backend/* + المحافظ + Tenant)
+└── Repositories/               منطق العمل الأساسي
+database/migrations/            102 هجرة (قاعدة بيانات واحدة مشتركة)
+lang/                           7 لغات
+resources/views/                ~425 واجهة Blade
+routes/                         web.php + superadmin.php + api.php + tenant.php (معطّل)
+```
+
+---
+
+## التشغيل محلياً
+
+```bash
+# 1) التبعيات
+composer install
+npm install
+
+# 2) البيئة
+cp .env.example .env
+php artisan key:generate
+
+# 3) اضبط قاعدة البيانات في .env ثم:
+php artisan migrate --seed
+
+# 4) الأصول
+npm run dev        # أو npm run build للإنتاج
+
+# 5) التشغيل
+php artisan serve
+```
+
+> **تعدّدية الشركات:** أضف نطاق الشركة إلى جدول `domains` كي يتعرّف عليه النظام.
+> بيانات الدخول الافتراضية من الـ Seeder يجب تغييرها قبل أي نشر.
+
+---
+
+## الحالة الراهنة وملاحظات فنية يجب معالجتها
+
+> نتائج دراسة كاملة للكود، مصنّفة حسب الخطورة. كل المراجع بصيغة `ملف:سطر` قابلة للتتبّع.
+> **الحكم العام:** أساس وظيفي غنيّ وشامل، لكنه **يعمل ولا يصلح للإنتاج الآمن كما هو**.
+
+### 🔴 أمن — حرج (يتطلب إجراءً فورياً)
+
+- **محرّر `.env` عبر الويب مفتوح للجميع:** حزمة `geo-sot/laravel-env-editor` تضع الوسيط `['web']` فقط
+  بلا مصادقة — أي زائر يفتح `/env-editor` فيقرأ ويعدّل كامل الأسرار. → أضف `auth` + صلاحية أدمِن أو احذف الحزمة.
+- **أسرار مرفوعة على Git:** `.env` نفسه (بسبب `# .env` معطّلاً في `.gitignore`)، و`firebase-credentials.json`،
+  ونسخة قاعدة بيانات `database/database.sql` فيها جدول المستخدمين. → **تدوير كل الأسرار فوراً**، إزالتها من
+  التتبّع والتاريخ، وإصلاح `.gitignore`.
+- **وضع التنقيح مفعّل:** `APP_ENV=local` و`APP_DEBUG=true`. → اضبطهما للإنتاج.
+- **مفتاح API ثابت وضعيف** يحرس كل واجهات الجوال (`config/rxcourier.php:90`)، ومسارات تشخيص مكشوفة
+  بلا مصادقة (`GET /api/clear-everything`, `/salla/webhook-debug`). → مفتاح عشوائي في البيئة + حذف مسارات التشخيص.
+
+### 🟠 مالي — عالٍ (يمسّ أموالاً حقيقية)
+
+- **معاملات ناقصة/غائبة:** `parcelDelivered` بلا `rollBack()` في الالتقاط؛ مسارات الإلغاء/الجزئي/الإرجاع
+  تعكس قيوداً متعددة **بلا معاملة إطلاقاً**.
+- **لا حماية من التكرار (Idempotency):** «تم التسليم» لا يفحص الحالة قبل الترحيل، و`WalletRepository::approved`
+  يضيف الرصيد دون التحقق من عدم الاعتماد سابقاً (نقرة مزدوجة = ائتمان مزدوج). تحديثات الأرصدة «اقرأ‑عدّل‑اكتب» بلا أقفال.
+- **الأسعار تُقبل من المتصفّح كما هي** دون إعادة حساب في الخادم (`StoreRequest` يتحقّق من 6 حقول هوية فقط).
+- **عمولة المندوب مثبّتة 10% في الكود** (`ParcelRepository:1815`)، والعملة مثبّتة `USD`/`BDT` في مواضع.
+- **بوّابات الدفع لا تُتحقَّق من جهة الخادم** (لا تواقيع/حالة مع المزوّد)، ومنح المحفظة اليدوي بلا صف تدقيق.
+- **ثلاثة أنظمة محافظ متوازية غير موحّدة:** أعمدة `current_balance` + كشوف، نظام `Wallet` القديم، نظام `MyWallet` الجديد.
+
+### 🟡 ديون تقنية وأخطاء بنيوية
+
+- **علاقات مكسورة** تشير لأصناف غير موجودة (`Parcel::woocommerceOrderStatus`, `Parcel_status::parcel`,
+  `MerchantPlan::subscriptions`) — خطأ فوري عند الاستدعاء.
+- **Migrations فارغة** (`add_cod_amount`, `add_is_amount_collected`) — الأعمدة عُدّلت داخل ملف الإنشاء الأصلي
+  → اختلاف مخطط بين التنصيبات. و`create_user_secrets` له rollback مكسور.
+- **تكرار ضخم:** `store/duplicateStore/update` ثلاث نسخ متشابهة؛ ~30 دالة انتقال شبه متطابقة؛
+  API خامل داخل `web` (`index1/store1/update1`) وملف API بـ1,680 سطراً مليء بكود معلّق.
+- **N+1 والأداء:** `getParcelInvoice` يحمّل كل الفواتير لكل طرد؛ `settings()` تستعلم في كل نطاق.
+- **فوضى التسمية:** `Merchant_subscription`, `Parcel_status`, `Categorys`, `DashbordController`, `maintainances`.
+- **منطق عرض (HTML) داخل النماذج**، وثلاث نسخ Bootstrap محمّلة معاً.
+- **صفر تغطية اختبارات** (مجلد `tests/` فيه الأمثلة الهيكلية فقط).
+
+### 🌍 توطين
+
+- العربية احترافية لكن **ناقصة ~30%** في `parcel.php`، وملفات المحافظ/البوّابات غير مترجمة.
+- **لا توجد طبقة CSS للـ RTL** (يُضبط `dir="rtl"` فقط).
+- **الإشعارات معطّلة عملياً:** الخدمة تستهدف واجهة FCM القديمة التي أغلقتها Google (2024).
+- تقارير التصدير ما زالت بعملة «TK» البنغلاديشية.
+
+---
+
+## خطة التطوير
+
+خمس مراحل مرتّبة بحيث لا تُبنى ميزة جديدة فوق أساس غير آمن أو غير مستقر.
+
+| المرحلة | التوقيت | الهدف |
+|:---:|:---:|---|
+| **0** | أيام | **إيقاف النزيف الأمني:** تدوير الأسرار، تأمين/حذف محرّر `.env`، تنظيف Git، إطفاء Debug، مفتاح API قوي. |
+| **1** | 1–3 أسابيع | **استقرار الطبقة المالية:** معاملات + أقفال، حماية من التكرار، تسعير من جهة الخادم، التحقق من البوّابات، معايرة العمولة/العملة. |
+| **2** | 3–6 أسابيع | **إصلاح بنيوي + آلة حالات:** خدمة انتقالات مفروضة في الخادم، إصلاح العلاقات/الـ migrations، توحيد دوال الترحيل، بدء الاختبارات. |
+| **3** | 6–9 أسابيع | **توحيد المحافظ + تنظيف API:** مصدر حقيقة واحد للمال، إغلاق IDOR، تجزئة أسرار المتاجر، انتهاء صلاحية الرموز. |
+| **4** | مستمر | **توطين وأداء وتشغيل:** إكمال الترجمة + طبقة RTL، إحياء الإشعارات على FCM v1، إزالة N+1، خط CI ونسخ احتياطي ومراقبة. |
+
+**نقطة البداية الموصى بها:** المرحلة 0 (أمن) — سريعة وتغلق أخطر المخاطر خلال أيام.
+
+</div>
